@@ -1,0 +1,62 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-0">Dossiers de crédit</h1>
+    <span class="text-muted small">{{ aTraiter() }} dossier(s) à étudier</span>
+  </div>
+  <div class="d-flex gap-2">
+    <input class="form-control" type="search" placeholder="Rechercher (nom, CIN)" aria-label="Rechercher"
+           [value]="recherche()" (input)="changerRecherche($any($event.target).value)" />
+    <select class="form-select" aria-label="Filtrer par statut" [value]="statutFiltre()" (change)="changerStatut($any($event.target).value)">
+      <option value="">Tous les statuts</option>
+      <option value="SOUMISE">Soumise</option>
+      <option value="EN_ETUDE">En étude</option>
+      <option value="ACCEPTEE">Acceptée</option>
+      <option value="REFUSEE">Refusée</option>
+    </select>
+  </div>
+</div>
+
+@if (erreur()) {
+  <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+}
+
+@if (chargement()) {
+  <p class="text-muted">Chargement...</p>
+} @else if (filtrees().length === 0 && !erreur()) {
+  <div class="card card-stat">
+    <div class="card-body text-center py-5 text-muted">Aucun dossier ne correspond.</div>
+  </div>
+} @else if (filtrees().length > 0) {
+  <div class="table-responsive card card-stat">
+    <table class="table table-hover align-middle mb-0 table-creditsim">
+      <thead>
+        <tr>
+          <th></th>
+          <th>N°</th>
+          <th>Client</th>
+          <th class="text-end">Montant</th>
+          <th class="text-end">Durée</th>
+          <th class="text-center">Score</th>
+          <th>Statut</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of filtrees(); track d.id) {
+          <tr>
+            <td><span class="pastille" [class]="'pastille pastille-' + d.couleur" [title]="d.couleur"></span></td>
+            <td>{{ d.id }}</td>
+            <td>{{ d.clientPrenom }} {{ d.clientNom }}</td>
+            <td class="text-end">{{ d.montant | number: '1.0-0' }} DH</td>
+            <td class="text-end">{{ d.dureeMois }} mois</td>
+            <td class="text-center">{{ d.scoreRisque ?? '-' }}</td>
+            <td><span class="badge" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span></td>
+            <td>{{ d.dateSoumission | date: 'dd/MM/yyyy' }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" [routerLink]="['/gestionnaire/demandes', d.id]">Ouvrir</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

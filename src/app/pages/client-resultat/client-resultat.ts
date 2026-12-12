@@ -1,0 +1,48 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ApiService } from '../../core/api.service';
+import { messageErreur } from '../../core/erreurs';
+import { CLASSES_STATUT, Demande, LIBELLES_STATUT, StatutDemande } from '../../core/models';
+
+const DECISIONS: Record<StatutDemande, string> = {
+  SOUMISE: 'En attente',
+  EN_ETUDE: 'Étude manuelle',
+  ACCEPTEE: 'Accord',
+  REFUSEE: 'Refus',
+};
+
+/** Résultat d'une demande : score, décision, taux proposé et mensualité. */
+@Component({
+  selector: 'app-client-resultat',
+  imports: [RouterLink, DecimalPipe, DatePipe],
+  templateUrl: './client-resultat.html',
+})
+export class ClientResultat {
+  private readonly api = inject(ApiService);
+
+  protected readonly demande = signal<Demande | null>(null);
+  protected readonly erreur = signal('');
+  protected readonly libelles = LIBELLES_STATUT;
+  protected readonly classes = CLASSES_STATUT;
+  protected readonly decision = computed(() => {
+    const d = this.demande();
+    return d ? DECISIONS[d.statut] : '';
+  });
+  protected readonly classeScore = computed(() => {
+    const score = this.demande()?.scoreRisque ?? 0;
+    return score >= 70 ? 'bg-success' : score >= 40 ? 'bg-warning' : 'bg-danger';
+  });
+  protected readonly coutTotal = computed(() => {
+    const d = this.demande();
+    return d && d.mensualite !== null ? d.mensualite * d.dureeMois : null;
+  });
+
+  constructor() {
+    const id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+    this.api.maDemande(id).subscribe({
+      next: (d) => this.demande.set(d),
+      error: (e: unknown) => this.erreur.set(messageErreur(e, 'Demande introuvable.')),
+    });
+  }
+}

@@ -1,0 +1,35 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card card-stat">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">Connexion</h1>
+
+        @if (erreur()) {
+          <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="connecter()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="email">Adresse e-mail</label>
+            <input id="email" class="form-control" type="email" autocomplete="username" formControlName="email"
+                   [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+            <div class="invalid-feedback">Saisissez une adresse e-mail valide.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Mot de passe</label>
+            <input id="password" class="form-control" type="password" autocomplete="current-password" formControlName="password"
+                   [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid" />
+            <div class="invalid-feedback">Le mot de passe est obligatoire.</div>
+          </div>
+          <button class="btn btn-primary w-100" type="submit" [disabled]="enCours()">
+            {{ enCours() ? 'Connexion...' : 'Se connecter' }}
+          </button>
+        </form>
+
+        <p class="text-center mt-3 mb-0">
+          Pas encore de compte ? <a routerLink="/inscription">Inscrivez-vous</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<h1 class="h3 mb-1">Paramètres du scoring</h1>
+<p class="text-muted mb-4">Ces valeurs s'appliquent aux prochaines demandes et au simulateur.</p>
+
+@if (erreur()) {
+  <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+}
+@if (message()) {
+  <div class="alert alert-success" role="status">{{ message() }}</div>
+}
+
+<div class="card card-stat">
+  <div class="card-body">
+    @for (p of parametres(); track p.nomParametre) {
+      <div class="row g-2 align-items-center mb-3">
+        <label class="col-md-4 col-form-label fw-semibold" [for]="p.nomParametre">{{ libelle(p.nomParametre) }}</label>
+        <div class="col-md-4">
+          <div class="input-group">
+            <input class="form-control" type="number" step="any" [id]="p.nomParametre"
+                   [value]="valeurs()[p.nomParametre]" (input)="modifier(p.nomParametre, $any($event.target).value)" />
+            <span class="input-group-text">{{ unite(p.nomParametre) }}</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-primary" type="button" (click)="enregistrer(p.nomParametre)">Enregistrer</button>
+        </div>
+      </div>
+    } @empty {
+      <p class="text-muted mb-0">Aucun paramètre.</p>
+    }
+  </div>
+</div>

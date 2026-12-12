@@ -1,0 +1,39 @@
+<section class="hero p-5 mb-4 text-center">
+  <h1 class="display-5 fw-bold">Simulez votre prêt en quelques secondes</h1>
+  <p class="lead mb-4">
+    CreditSim calcule votre mensualité, évalue votre dossier et vous donne une réponse préliminaire immédiate.
+  </p>
+  <a class="btn btn-light btn-lg me-2" routerLink="/simulateur">Simuler mon prêt</a>
+  @if (auth.connecte()) {
+    <a class="btn btn-outline-light btn-lg" [routerLink]="espace()">Accéder à mon espace</a>
+  } @else {
+    <a class="btn btn-outline-light btn-lg" routerLink="/inscription">Créer un compte</a>
+  }
+</section>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card card-stat h-100">
+      <div class="card-body">
+        <h2 class="h5">1. Simulez</h2>
+        <p class="mb-0">Choisissez un montant et une durée : la mensualité se met à jour en direct, sans compte.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-stat h-100">
+      <div class="card-body">
+        <h2 class="h5">2. Déposez votre demande</h2>
+        <p class="mb-0">Créez votre compte client et renseignez vos revenus et vos charges.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-stat h-100">
+      <div class="card-body">
+        <h2 class="h5">3. Suivez votre dossier</h2>
+        <p class="mb-0">Score, décision préliminaire et taux proposé, puis la décision finale du gestionnaire.</p>
+      </div>
+    </div>
+  </div>
+</div>

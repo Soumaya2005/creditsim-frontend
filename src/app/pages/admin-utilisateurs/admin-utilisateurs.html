@@ -1,0 +1,76 @@
+<h1 class="h3 mb-4">Gestion des utilisateurs</h1>
+
+@if (erreur()) {
+  <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+}
+@if (message()) {
+  <div class="alert alert-success" role="status">{{ message() }}</div>
+}
+
+<div class="card card-stat mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Ajouter un compte</h2>
+    <form [formGroup]="form" (ngSubmit)="creer()" novalidate>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <input class="form-control" placeholder="Nom" aria-label="Nom" formControlName="nom"
+                 [class.is-invalid]="form.controls.nom.touched && form.controls.nom.invalid" />
+        </div>
+        <div class="col-md-3">
+          <input class="form-control" placeholder="Prénom" aria-label="Prénom" formControlName="prenom"
+                 [class.is-invalid]="form.controls.prenom.touched && form.controls.prenom.invalid" />
+        </div>
+        <div class="col-md-3">
+          <input class="form-control" type="email" placeholder="E-mail" aria-label="E-mail" formControlName="email"
+                 [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+        </div>
+        <div class="col-md-3">
+          <input class="form-control" type="password" placeholder="Mot de passe (6 caractères min.)" aria-label="Mot de passe"
+                 autocomplete="new-password" formControlName="motDePasse"
+                 [class.is-invalid]="form.controls.motDePasse.touched && form.controls.motDePasse.invalid" />
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" aria-label="Rôle" formControlName="role">
+            @for (r of roles; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-primary" type="submit" [disabled]="enCours()">Ajouter</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-responsive card card-stat">
+  <table class="table table-hover align-middle mb-0 table-creditsim">
+    <thead>
+      <tr>
+        <th>N°</th>
+        <th>Nom</th>
+        <th>E-mail</th>
+        <th>Rôle</th>
+        <th>Créé le</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of utilisateurs(); track u.id) {
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.prenom }} {{ u.nom }}</td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge text-bg-secondary">{{ u.role }}</span></td>
+          <td>{{ u.dateCreation | date: 'dd/MM/yyyy' }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-danger" type="button" [disabled]="estMoi(u)" (click)="supprimer(u)">
+              Supprimer
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

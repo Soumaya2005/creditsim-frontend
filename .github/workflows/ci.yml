@@ -1,0 +1,79 @@
+name: CI/CD frontend
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  # 1. Installation, tests unitaires (Vitest) et compilation de production
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Tests unitaires
+        run: npm test -- --no-watch
+      - name: Compilation de production
+        run: npm run build
+
+  # 2. Image Docker + vérification du conteneur, puis publication (CD)
+  docker:
+    needs: build-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire l'image
+        run: docker build -t creditsim-frontend .
+
+      - name: Démarrer le conteneur
+        run: docker run -d --name frontend -p 4200:80 creditsim-frontend
+
+      - name: Vérifier le site
+        run: |
+          set -e
+          base=http://localhost:4200
+          # attendre que Nginx réponde
+          for i in $(seq 1 20); do curl -s -o /dev/null $base/ && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' $base/)" = "200"
+          # une adresse interne à l'application renvoie bien index.html (application monopage)
+          test "$(curl -s -o /dev/null -w '%{http_code}' $base/login)" = "200"
+          curl -s $base/ | grep -q "<app-root"
+
+      - name: Logs en cas d'échec
+        if: failure()
+        run: docker logs frontend
+
+      - name: Arrêter le conteneur
+        if: always()
+        run: docker rm -f frontend
+
+      # --- CD : publication de l'image, uniquement depuis main ou un tag de version ---
+      - name: Connexion à GitHub Container Registry
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publier l'image (CD)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        run: |
+          set -e
+          owner="${GITHUB_REPOSITORY_OWNER,,}"   # GHCR exige des minuscules
+          for tag in latest "${GITHUB_SHA::7}"; do
+            docker tag creditsim-frontend "ghcr.io/$owner/creditsim-frontend:$tag"
+            docker push "ghcr.io/$owner/creditsim-frontend:$tag"
+          done

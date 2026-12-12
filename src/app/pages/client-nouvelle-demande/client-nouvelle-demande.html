@@ -1,0 +1,52 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-stat">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Nouvelle demande de crédit</h1>
+        <p class="text-muted mb-4">Votre âge est déduit de votre date de naissance. Le résultat s'affiche dès l'envoi.</p>
+
+        @if (erreur()) {
+          <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="soumettre()" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="montant">Montant demandé (DH)</label>
+              <input id="montant" class="form-control" type="number" formControlName="montant" [class.is-invalid]="invalide('montant')" />
+              <div class="invalid-feedback">Le montant minimum est de 1 000 DH.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="dureeMois">Durée (mois)</label>
+              <input id="dureeMois" class="form-control" type="number" formControlName="dureeMois" [class.is-invalid]="invalide('dureeMois')" />
+              <div class="invalid-feedback">La durée doit être comprise entre 6 et 360 mois.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="revenusMensuels">Revenus mensuels nets (DH)</label>
+              <input id="revenusMensuels" class="form-control" type="number" formControlName="revenusMensuels" [class.is-invalid]="invalide('revenusMensuels')" />
+              <div class="invalid-feedback">Indiquez vos revenus mensuels.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="chargesMensuelles">Charges mensuelles (crédits en cours, DH)</label>
+              <input id="chargesMensuelles" class="form-control" type="number" formControlName="chargesMensuelles" [class.is-invalid]="invalide('chargesMensuelles')" />
+              <div class="invalid-feedback">Indiquez 0 si vous n'avez pas de charges.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="situationPro">Situation professionnelle</label>
+              <select id="situationPro" class="form-select" formControlName="situationPro">
+                @for (s of situations; track s.valeur) {
+                  <option [value]="s.valeur">{{ s.libelle }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary mt-4" type="submit" [disabled]="enCours()">
+            {{ enCours() ? 'Envoi...' : 'Envoyer ma demande' }}
+          </button>
+          <a class="btn btn-link mt-4" routerLink="/client/demandes">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

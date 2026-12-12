@@ -1,0 +1,91 @@
+<a class="btn btn-link px-0 mb-2" routerLink="/gestionnaire/demandes">&larr; Tous les dossiers</a>
+
+@if (erreur()) {
+  <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+}
+@if (message()) {
+  <div class="alert alert-success" role="status">{{ message() }}</div>
+}
+
+@if (dossier(); as d) {
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">
+      Dossier n°{{ d.id }}
+      <span class="badge ms-2" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span>
+    </h1>
+    <button class="btn btn-outline-secondary" type="button" (click)="exporterPdf()">Exporter en PDF</button>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card card-stat mb-3">
+        <div class="card-body">
+          <h2 class="h5">Client</h2>
+          <ul class="list-unstyled mb-0">
+            <li><strong>{{ d.clientPrenom }} {{ d.clientNom }}</strong> ({{ d.clientAge }} ans)</li>
+            <li>E-mail : {{ d.clientEmail }}</li>
+            <li>CIN : {{ d.clientCin }}</li>
+            <li>Téléphone : {{ d.clientTelephone }}</li>
+            <li>Adresse : {{ d.clientAdresse || '-' }}</li>
+            <li>Né(e) le : {{ d.clientDateNaissance | date: 'dd/MM/yyyy' }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-stat">
+        <div class="card-body">
+          <h2 class="h5">Demande</h2>
+          <ul class="list-unstyled mb-0">
+            <li>Montant : <strong>{{ d.montant | number: '1.0-0' }} DH</strong> sur <strong>{{ d.dureeMois }} mois</strong></li>
+            <li>Revenus mensuels : {{ d.revenusMensuels | number: '1.0-0' }} DH</li>
+            <li>Charges mensuelles : {{ d.chargesMensuelles | number: '1.0-0' }} DH</li>
+            <li>Situation professionnelle : {{ d.situationPro }}</li>
+            <li>Déposée le : {{ d.dateSoumission | date: 'dd/MM/yyyy HH:mm' }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card card-stat mb-3">
+        <div class="card-body">
+          <h2 class="h5">
+            <span class="pastille me-1" [class]="'pastille pastille-' + d.couleur"></span> Analyse automatique
+          </h2>
+          <ul class="list-unstyled mb-2">
+            <li>Score : <strong>{{ d.scoreRisque ?? '-' }} / 100</strong> ({{ d.couleur }})</li>
+            <li>Taux proposé : {{ d.tauxPropose !== null ? (d.tauxPropose | number: '1.2-2') + ' %' : '-' }}</li>
+            <li>Mensualité : {{ d.mensualite !== null ? (d.mensualite | number: '1.2-2') + ' DH' : '-' }}</li>
+            <li>Traité par : {{ d.gestionnaireNom || 'non affecté' }}</li>
+          </ul>
+          <p class="mb-0 small text-muted">{{ d.motifDecision }}</p>
+        </div>
+      </div>
+
+      <div class="card card-stat">
+        <div class="card-body">
+          <h2 class="h5">Décision</h2>
+          <form [formGroup]="form" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="motif">Motif (obligatoire pour un rejet)</label>
+              <textarea id="motif" class="form-control" rows="2" formControlName="motif"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="commentaire">Commentaire interne (non visible du client)</label>
+              <textarea id="commentaire" class="form-control" rows="2" formControlName="commentaireInterne"></textarea>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-success" type="button" [disabled]="enCours()" (click)="valider()">Valider</button>
+              <button class="btn btn-danger" type="button" [disabled]="enCours()" (click)="rejeter()">Rejeter</button>
+              <button class="btn btn-outline-primary" type="button" [disabled]="enCours()" (click)="enregistrerCommentaire()">
+                Enregistrer le commentaire
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else if (!erreur()) {
+  <p class="text-muted">Chargement...</p>
+}
