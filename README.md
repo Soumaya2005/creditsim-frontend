@@ -54,7 +54,7 @@ Le jeton JWT est conservé dans le navigateur (localStorage) jusqu'à son expira
 ## Docker
 
 Le `Dockerfile` compile l'application avec Node, puis la sert avec Nginx. Nginx relaie `/api/` vers le backend
-(variable `BACKEND_URL`, par défaut `http://backend:8080`) : le navigateur ne voit qu'une seule adresse, donc pas de CORS.
+(variable `BACKEND_URL`, par défaut `http://backend:8080`) : le navigateur ne voit qu'une seule adresse, donc pas de CORS. Le délai de réponse est porté à 5 minutes, car l'analyse IA d'une demande (Ollama) peut être longue.
 
 Pour lancer toute l'application (base + backend + ce frontend), utiliser le `docker-compose.yml` du dépôt backend :
 il télécharge l'image `ghcr.io/<compte>/creditsim-frontend` publiée par ce dépôt.

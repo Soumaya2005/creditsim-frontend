@@ -13,6 +13,7 @@ const DESCRIPTIONS: Record<string, Description> = {
   taux_base: { libelle: "Taux d'intérêt de base", unite: '% par an' },
   age_min: { libelle: 'Âge minimum', unite: 'ans' },
   age_max: { libelle: 'Âge maximum', unite: 'ans' },
+  ia_activee: { libelle: "Analyse par l'IA (Ollama) : 1 = activée, 0 = désactivée", unite: '' },
 };
 
 /** Paramétrage du moteur de scoring : seuil d'endettement, taux de base, âges limites. */

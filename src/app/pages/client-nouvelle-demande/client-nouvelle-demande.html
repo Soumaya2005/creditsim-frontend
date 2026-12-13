@@ -3,7 +3,7 @@
     <div class="card card-stat">
       <div class="card-body p-4">
         <h1 class="h4 mb-1">Nouvelle demande de crédit</h1>
-        <p class="text-muted mb-4">Votre âge est déduit de votre date de naissance. Le résultat s'affiche dès l'envoi.</p>
+        <p class="text-muted mb-4">Votre âge est déduit de votre date de naissance. Le résultat s'affiche dès l'envoi ; l'analyse par l'IA peut prendre quelques secondes.</p>
 
         @if (erreur()) {
           <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
@@ -42,7 +42,7 @@
           </div>
 
           <button class="btn btn-primary mt-4" type="submit" [disabled]="enCours()">
-            {{ enCours() ? 'Envoi...' : 'Envoyer ma demande' }}
+            {{ enCours() ? 'Analyse en cours...' : 'Envoyer ma demande' }}
           </button>
           <a class="btn btn-link mt-4" routerLink="/client/demandes">Annuler</a>
         </form>
