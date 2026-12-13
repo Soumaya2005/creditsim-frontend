@@ -17,6 +17,9 @@ FROM nginx:1.27-alpine
 # Adresse du backend (nom du service dans docker-compose.yml), modifiable au lancement
 ENV BACKEND_URL=http://backend:8080
 
+# Demande à l'image Nginx de lire les serveurs DNS du conteneur (variable NGINX_LOCAL_RESOLVERS, utilisée par nginx.conf)
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+
 # Le modèle est transformé en configuration (envsubst) au démarrage de l'image
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
