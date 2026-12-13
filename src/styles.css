@@ -37,3 +37,34 @@ body {
 .pastille-VERT { background: #198754; }
 .pastille-ORANGE { background: #fd7e14; }
 .pastille-ROUGE { background: #dc3545; }
+
+.badge-hero {
+  background: rgba(255, 255, 255, 0.18);
+  font-weight: 500;
+  padding: 0.5rem 0.8rem;
+}
+
+.hero-carte {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.etape {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--cs-bleu);
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.appel {
+  background: var(--cs-bleu-clair);
+  border-radius: 1rem;
+}

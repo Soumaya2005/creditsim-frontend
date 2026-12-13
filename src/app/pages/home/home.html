@@ -1,21 +1,45 @@
-<section class="hero p-5 mb-4 text-center">
-  <h1 class="display-5 fw-bold">Simulez votre prêt en quelques secondes</h1>
-  <p class="lead mb-4">
-    CreditSim calcule votre mensualité, évalue votre dossier et vous donne une réponse préliminaire immédiate.
-  </p>
-  <a class="btn btn-light btn-lg me-2" routerLink="/simulateur">Simuler mon prêt</a>
-  @if (auth.connecte()) {
-    <a class="btn btn-outline-light btn-lg" [routerLink]="espace()">Accéder à mon espace</a>
-  } @else {
-    <a class="btn btn-outline-light btn-lg" routerLink="/inscription">Créer un compte</a>
-  }
+<section class="hero p-4 p-md-5 mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge badge-hero mb-3">Simulation et demande de crédit en ligne</span>
+      <h1 class="display-5 fw-bold">Votre crédit, évalué en quelques secondes</h1>
+      <p class="lead mb-4">
+        CreditSim calcule votre mensualité, analyse votre dossier avec un moteur de règles et une intelligence
+        artificielle, puis vous donne une réponse préliminaire immédiate.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light btn-lg" routerLink="/simulateur">Simuler mon prêt</a>
+        @if (auth.connecte()) {
+          <a class="btn btn-outline-light btn-lg" [routerLink]="espace()">Accéder à mon espace</a>
+        } @else {
+          <a class="btn btn-outline-light btn-lg" routerLink="/inscription">Créer un compte</a>
+        }
+      </div>
+      <p class="small mt-3 mb-0 opacity-75">Simulation gratuite, sans compte et sans engagement.</p>
+    </div>
+    <div class="col-lg-5">
+      <div class="hero-carte">
+        <div class="small text-uppercase opacity-75">Exemple de simulation</div>
+        <div class="display-6 fw-bold my-1">990 DH <span class="fs-6 fw-normal">/ mois</span></div>
+        <div class="small opacity-75 mb-3">50 000 DH sur 60 mois, taux 7 %, revenus 15 000 DH</div>
+        <div class="d-flex justify-content-between small border-top border-light border-opacity-25 pt-2">
+          <span>Taux d'endettement</span><strong>6,6 %</strong>
+        </div>
+        <div class="d-flex justify-content-between small pt-1">
+          <span>Décision préliminaire</span><strong>Acceptée</strong>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
-<div class="row g-3">
+<h2 class="h4 text-center mb-4">Comment ça marche</h2>
+<div class="row g-3 mb-5">
   <div class="col-md-4">
     <div class="card card-stat h-100">
       <div class="card-body">
-        <h2 class="h5">1. Simulez</h2>
+        <div class="etape">1</div>
+        <h3 class="h5">Simulez</h3>
         <p class="mb-0">Choisissez un montant et une durée : la mensualité se met à jour en direct, sans compte.</p>
       </div>
     </div>
@@ -23,17 +47,56 @@
   <div class="col-md-4">
     <div class="card card-stat h-100">
       <div class="card-body">
-        <h2 class="h5">2. Déposez votre demande</h2>
-        <p class="mb-0">Créez votre compte client et renseignez vos revenus et vos charges.</p>
+        <div class="etape">2</div>
+        <h3 class="h5">Déposez votre demande</h3>
+        <p class="mb-0">Créez votre compte client et renseignez vos revenus, vos charges et votre situation.</p>
       </div>
     </div>
   </div>
   <div class="col-md-4">
     <div class="card card-stat h-100">
       <div class="card-body">
-        <h2 class="h5">3. Suivez votre dossier</h2>
-        <p class="mb-0">Score, décision préliminaire et taux proposé, puis la décision finale du gestionnaire.</p>
+        <div class="etape">3</div>
+        <h3 class="h5">Suivez votre dossier</h3>
+        <p class="mb-0">Score, taux proposé et motif tout de suite, puis la décision finale du gestionnaire.</p>
       </div>
     </div>
   </div>
 </div>
+
+<h2 class="h4 text-center mb-4">Pourquoi CreditSim</h2>
+<div class="row g-3 mb-5">
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-stat h-100"><div class="card-body">
+      <h3 class="h6">Réponse immédiate</h3>
+      <p class="small mb-0">Une décision préliminaire dès l'envoi de la demande.</p>
+    </div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-stat h-100"><div class="card-body">
+      <h3 class="h6">Règles + intelligence artificielle</h3>
+      <p class="small mb-0">Calculs exacts par le code, avis de l'IA, validation finale par un humain.</p>
+    </div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-stat h-100"><div class="card-body">
+      <h3 class="h6">Dossier sécurisé</h3>
+      <p class="small mb-0">Connexion protégée, chaque rôle n'accède qu'à ses propres écrans.</p>
+    </div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-stat h-100"><div class="card-body">
+      <h3 class="h6">Résultat en PDF</h3>
+      <p class="small mb-0">Téléchargez le récapitulatif de votre demande et sa décision.</p>
+    </div></div>
+  </div>
+</div>
+
+@if (!auth.connecte()) {
+  <section class="text-center p-4 appel">
+    <h2 class="h4">Prêt à déposer votre demande ?</h2>
+    <p class="mb-3">Créez votre compte en moins d'une minute.</p>
+    <a class="btn btn-primary btn-lg me-2" routerLink="/inscription">Créer un compte</a>
+    <a class="btn btn-outline-primary btn-lg" routerLink="/login">Se connecter</a>
+  </section>
+}
