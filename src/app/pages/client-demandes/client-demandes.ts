@@ -21,6 +21,11 @@ export class ClientDemandes {
   protected readonly classes = CLASSES_STATUT;
 
   constructor() {
+    this.charger();
+  }
+
+  private charger(): void {
+    this.chargement.set(true);
     this.api.mesDemandes().subscribe({
       next: (liste) => {
         this.demandes.set(liste);
@@ -30,6 +35,14 @@ export class ClientDemandes {
         this.erreur.set(messageErreur(e));
         this.chargement.set(false);
       },
+    });
+  }
+
+  protected supprimer(id: number): void {
+    if (!confirm('Voulez-vous vraiment supprimer cette demande ?')) return;
+    this.api.supprimerDemande(id).subscribe({
+      next: () => this.charger(),
+      error: (e: unknown) => this.erreur.set(messageErreur(e)),
     });
   }
 }

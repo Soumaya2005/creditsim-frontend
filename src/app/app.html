@@ -7,36 +7,42 @@
 
     <div class="collapse navbar-collapse" [class.show]="menuOuvert()">
       <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/simulateur" routerLinkActive="active" (click)="fermerMenu()">Simulateur</a>
-        </li>
         @if (auth.role() === 'CLIENT') {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/client/demandes" routerLinkActive="active" (click)="fermerMenu()">Mes demandes</a>
-          </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/client/demandes" routerLinkActive="active" (click)="fermerMenu()">Mes demandes</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/assistant" routerLinkActive="active" (click)="fermerMenu()">Assistant</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/client/profil" routerLinkActive="active" (click)="fermerMenu()">Profil</a>
+        </li>
         }
         @if (auth.role() === 'GESTIONNAIRE') {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/gestionnaire/demandes" routerLinkActive="active" (click)="fermerMenu()">Dossiers</a>
-          </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/gestionnaire/demandes" routerLinkActive="active" (click)="fermerMenu()">Dossiers</a>
+        </li>
         }
         @if (auth.role() === 'ADMIN') {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/utilisateurs" routerLinkActive="active" (click)="fermerMenu()">Utilisateurs</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/parametres" routerLinkActive="active" (click)="fermerMenu()">Paramètres du scoring</a>
-          </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/admin/utilisateurs" routerLinkActive="active" (click)="fermerMenu()">Utilisateurs</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/admin/demandes" routerLinkActive="active" (click)="fermerMenu()">Demandes</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/admin/parametres" routerLinkActive="active" (click)="fermerMenu()">Paramètres du scoring</a>
+        </li>
         }
       </ul>
 
       <div class="d-flex align-items-center gap-2">
         @if (auth.connecte()) {
-          <span class="text-white-50 small">{{ auth.utilisateur()?.prenom }} {{ auth.utilisateur()?.nom }} ({{ auth.role() }})</span>
-          <button class="btn btn-outline-light btn-sm" type="button" (click)="deconnexion()">Déconnexion</button>
+        <span class="text-white-50 small">{{ auth.utilisateur()?.prenom }} {{ auth.utilisateur()?.nom }} ({{ auth.role() }})</span>
+        <button class="btn btn-outline-light btn-sm" type="button" (click)="deconnexion()">Déconnexion</button>
         } @else {
-          <a class="btn btn-outline-light btn-sm" routerLink="/login" (click)="fermerMenu()">Connexion</a>
-          <a class="btn btn-light btn-sm" routerLink="/inscription" (click)="fermerMenu()">Inscription</a>
+        <a class="btn btn-outline-light btn-sm" routerLink="/login" (click)="fermerMenu()">Connexion</a>
+        <a class="btn btn-light btn-sm" routerLink="/inscription" (click)="fermerMenu()">Inscription</a>
         }
       </div>
     </div>
@@ -47,4 +53,4 @@
   <router-outlet />
 </main>
 
-<footer class="text-center text-muted small py-4">CreditSim - Projet de fin d'année EMSI</footer>
+<footer class="text-center text-muted small py-4">CreditSim</footer>

@@ -1,0 +1,45 @@
+<div class="container mt-4">
+  <div class="card card-stat shadow-sm">
+    <div class="card-header bg-primary text-white rounded-top-3 py-3">
+      <h4 class="mb-0">🤖 Assistant CreditSim</h4>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-3">
+        Posez vos questions sur les crédits, les règles bancaires ou le fonctionnement de l'application.
+      </p>
+
+      <div class="chat-box border rounded-3 p-3 mb-3" style="height: 450px; overflow-y: auto;">
+        @if (messages.length === 0) {
+        <div class="text-center text-muted mt-5">
+          <p>💬 Commencez par poser une question !</p>
+          <small>Exemples : "Quel est le taux d'endettement maximum ?", "Comment faire une demande ?"</small>
+        </div>
+        }
+        @for (msg of messages; track $index) {
+        <div class="mb-3" [class.text-end]="msg.from === 'user'">
+          <div class="d-inline-block p-3 rounded-3"
+               [class.bg-primary]="msg.from === 'user'"
+               [class.text-white]="msg.from === 'user'"
+               [class.bg-light]="msg.from === 'bot'"
+               [class.border]="msg.from === 'bot'">
+            <strong>{{ msg.from === 'user' ? 'Vous' : 'Assistant' }}</strong>
+            <p class="mb-0 mt-1">{{ msg.text }}</p>
+          </div>
+        </div>
+        }
+        @if (loading) {
+        <div class="text-muted">
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          L'assistant réfléchit...
+        </div>
+        }
+      </div>
+
+      <div class="input-group">
+        <input type="text" [(ngModel)]="question" class="form-control"
+               placeholder="Posez votre question..." (keyup.enter)="ask()">
+        <button class="btn btn-primary" (click)="ask()" [disabled]="loading">Envoyer</button>
+      </div>
+    </div>
+  </div>
+</div>

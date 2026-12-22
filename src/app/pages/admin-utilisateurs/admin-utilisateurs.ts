@@ -6,7 +6,7 @@ import { AuthService } from '../../core/auth.service';
 import { messageErreur } from '../../core/erreurs';
 import { Role, Utilisateur } from '../../core/models';
 
-/** Gestion des comptes : ajout de gestionnaires ou d'administrateurs, suppression de comptes. */
+/** Gestion des comptes : ajout de gestionnaires ou d'administrateurs, suppression de comptes, et gestion des clients. */
 @Component({
   selector: 'app-admin-utilisateurs',
   imports: [ReactiveFormsModule, DatePipe],
@@ -17,6 +17,7 @@ export class AdminUtilisateurs {
   private readonly auth = inject(AuthService);
 
   protected readonly utilisateurs = signal<Utilisateur[]>([]);
+  protected readonly clients = signal<Utilisateur[]>([]);
   protected readonly erreur = signal('');
   protected readonly message = signal('');
   protected readonly enCours = signal(false);
@@ -30,8 +31,19 @@ export class AdminUtilisateurs {
     role: ['GESTIONNAIRE' as Role, [Validators.required]],
   });
 
+  // Formulaire de modification d'un client
+  protected readonly formClient = inject(FormBuilder).nonNullable.group({
+    nom: ['', [Validators.required]],
+    prenom: ['', [Validators.required]],
+    telephone: [''],
+    adresse: [''],
+  });
+
+  protected readonly clientSelectionne = signal<Utilisateur | null>(null);
+
   constructor() {
     this.charger();
+    this.chargerClients();
   }
 
   protected estMoi(u: Utilisateur): boolean {
@@ -75,9 +87,64 @@ export class AdminUtilisateurs {
     });
   }
 
+  // ---------- Gestion des clients ----------
+
+  protected selectionnerClient(c: Utilisateur): void {
+    this.clientSelectionne.set(c);
+    this.formClient.patchValue({
+      nom: c.nom,
+      prenom: c.prenom,
+      telephone: c.telephone ?? '',
+      adresse: c.adresse ?? '',
+    });
+  }
+
+  protected modifierClient(): void {
+    const client = this.clientSelectionne();
+    if (!client) return;
+    if (this.formClient.invalid) {
+      this.formClient.markAllAsTouched();
+      return;
+    }
+    this.erreur.set('');
+    this.message.set('');
+    this.api.modifierClient(client.id, this.formClient.getRawValue()).subscribe({
+      next: () => {
+        this.message.set('Client modifié avec succès.');
+        this.chargerClients();
+      },
+      error: (e: unknown) => this.erreur.set(messageErreur(e)),
+    });
+  }
+
+  protected supprimerClient(c: Utilisateur): void {
+    if (!confirm(`Supprimer le client ${c.prenom} ${c.nom} ?`)) {
+      return;
+    }
+    this.erreur.set('');
+    this.message.set('');
+    this.api.supprimerClient(c.id).subscribe({
+      next: () => {
+        this.message.set('Client supprimé.');
+        this.chargerClients();
+        this.charger();
+      },
+      error: (e: unknown) => this.erreur.set(messageErreur(e)),
+    });
+  }
+
+  // ---------- Chargement ----------
+
   private charger(): void {
     this.api.utilisateurs().subscribe({
       next: (liste) => this.utilisateurs.set(liste),
+      error: (e: unknown) => this.erreur.set(messageErreur(e)),
+    });
+  }
+
+  private chargerClients(): void {
+    this.api.tousLesClients().subscribe({
+      next: (liste) => this.clients.set(liste),
       error: (e: unknown) => this.erreur.set(messageErreur(e)),
     });
   }

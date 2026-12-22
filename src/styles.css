@@ -1,70 +1,126 @@
 :root {
   --cs-bleu: #0b3d91;
   --cs-bleu-clair: #e8eef9;
+  --cs-bleu-fonce: #082c6c;
+  --cs-ombre: 0 8px 24px rgba(11, 61, 145, 0.08);
+  --cs-radius: 14px;
+}
+
+* {
+  font-family: 'Poppins', sans-serif;
 }
 
 body {
   background: #f6f8fc;
+  color: #1f2937;
 }
 
+/* Navbar */
 .navbar-creditsim {
-  background: var(--cs-bleu);
+  background: linear-gradient(135deg, #0b3d91 0%, #1c6dd0 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
 }
 
+.navbar-creditsim .nav-link {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.navbar-creditsim .nav-link:hover,
+.navbar-creditsim .nav-link.active {
+  color: #fff !important;
+  border-bottom: 2px solid #fff;
+}
+
+/* Cartes */
+.card-stat {
+  border: none;
+  border-radius: var(--cs-radius);
+  box-shadow: var(--cs-ombre);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(11, 61, 145, 0.12);
+}
+
+/* Boutons */
+.btn-primary {
+  background: linear-gradient(135deg, #0b3d91 0%, #1c6dd0 100%);
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 0.6rem 1.2rem;
+  transition: all 0.25s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(11, 61, 145, 0.3);
+}
+
+.btn-outline-primary {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+/* Tableaux */
+.table-creditsim th {
+  background: var(--cs-bleu-clair);
+  color: var(--cs-bleu);
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 2px solid #dbe5f5;
+}
+
+.table-creditsim td {
+  vertical-align: middle;
+}
+
+/* Badges */
+.badge {
+  font-weight: 500;
+  padding: 0.4em 0.8em;
+  border-radius: 20px;
+}
+
+/* Hero (page d'accueil) */
 .hero {
   background: linear-gradient(135deg, var(--cs-bleu) 0%, #1c6dd0 100%);
   color: #fff;
   border-radius: 1rem;
+  box-shadow: 0 12px 30px rgba(11, 61, 145, 0.25);
 }
 
-.card-stat {
-  border: 0;
-  box-shadow: 0 2px 10px rgba(11, 61, 145, 0.08);
+/* Chat assistant */
+.chat-box {
+  border-radius: 15px;
+  background: #f9f9f9;
 }
 
-.table-creditsim th {
-  background: var(--cs-bleu-clair);
-  white-space: nowrap;
+/* Formulaires */
+.form-control, .form-select {
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #d1d5db;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.pastille {
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  vertical-align: middle;
-}
-.pastille-VERT { background: #198754; }
-.pastille-ORANGE { background: #fd7e14; }
-.pastille-ROUGE { background: #dc3545; }
-
-.badge-hero {
-  background: rgba(255, 255, 255, 0.18);
-  font-weight: 500;
-  padding: 0.5rem 0.8rem;
+.form-control:focus, .form-select:focus {
+  border-color: var(--cs-bleu);
+  box-shadow: 0 0 0 0.2rem rgba(11, 61, 145, 0.15);
 }
 
-.hero-carte {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 1rem;
-  padding: 1.5rem;
+/* Alertes */
+.alert {
+  border-radius: 10px;
+  border: none;
 }
 
-.etape {
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 50%;
-  background: var(--cs-bleu);
-  color: #fff;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.75rem;
-}
-
-.appel {
-  background: var(--cs-bleu-clair);
-  border-radius: 1rem;
+/* Footer */
+footer {
+  background: #fff;
+  border-top: 1px solid #e5e7eb;
 }

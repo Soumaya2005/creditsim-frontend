@@ -1,0 +1,40 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card card-stat">
+        <div class="card-body p-4">
+          <h2 class="h4 mb-3">Mon profil</h2>
+
+          @if (message()) {
+          <div class="alert alert-success">{{ message() }}</div>
+          }
+          @if (erreur()) {
+          <div class="alert alert-danger">{{ erreur() }}</div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="sauvegarder()">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Nom</label>
+                <input type="text" class="form-control" formControlName="nom">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Prénom</label>
+                <input type="text" class="form-control" formControlName="prenom">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Téléphone</label>
+                <input type="text" class="form-control" formControlName="telephone">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Adresse</label>
+                <input type="text" class="form-control" formControlName="adresse">
+              </div>
+            </div>
+            <button class="btn btn-primary mt-4" type="submit">Enregistrer les modifications</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

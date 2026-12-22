@@ -1,0 +1,71 @@
+<h1 class="h3 mb-4">Gestion des demandes</h1>
+
+@if (erreur()) {
+<div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+}
+@if (message()) {
+<div class="alert alert-success" role="status">{{ message() }}</div>
+}
+
+<!-- Formulaire de création de demande -->
+<div class="card card-stat mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Ajouter une demande</h2>
+    <form [formGroup]="formDemande" (ngSubmit)="creerDemande()" novalidate>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <input class="form-control" type="number" placeholder="Montant" formControlName="montant" />
+        </div>
+        <div class="col-md-3">
+          <input class="form-control" type="number" placeholder="Durée (mois)" formControlName="dureeMois" />
+        </div>
+        <div class="col-md-3">
+          <input class="form-control" type="number" placeholder="Revenus mensuels" formControlName="revenusMensuels" />
+        </div>
+        <div class="col-md-3">
+          <input class="form-control" type="number" placeholder="Charges mensuelles" formControlName="chargesMensuelles" />
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" formControlName="situationPro">
+            @for (s of situations; track s.valeur) {
+            <option [value]="s.valeur">{{ s.libelle }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-primary" type="submit" [disabled]="enCours()">Ajouter</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tableau des demandes -->
+<div class="table-responsive card card-stat">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+    <tr>
+      <th>N°</th>
+      <th>Client</th>
+      <th>Montant</th>
+      <th>Durée</th>
+      <th>Statut</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (d of demandes(); track d.id) {
+    <tr>
+      <td>{{ d.id }}</td>
+      <td>{{ d.clientPrenom }} {{ d.clientNom }}</td>
+      <td>{{ d.montant | number: '1.0-0' }} DH</td>
+      <td>{{ d.dureeMois }} mois</td>
+      <td><span class="badge bg-secondary">{{ d.statut }}</span></td>
+      <td class="text-end">
+        <button class="btn btn-sm btn-outline-danger" (click)="supprimer(d.id)">Supprimer</button>
+      </td>
+    </tr>
+    }
+    </tbody>
+  </table>
+</div>

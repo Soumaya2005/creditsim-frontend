@@ -7,8 +7,12 @@ export interface Utilisateur {
   nom: string;
   prenom: string;
   email: string;
-  role: Role;
-  dateCreation: string;
+  role: Role;             // <-- CHANGÉ : string → Role
+  telephone?: string;
+  adresse?: string;
+  cin?: string;
+  dateNaissance?: string;
+  dateCreation?: string;  // <-- AJOUTÉ
 }
 
 export interface LoginResponse {

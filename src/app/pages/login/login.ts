@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { messageErreur } from '../../core/erreurs';
+import { Role } from '../../core/models';
 
 @Component({
   selector: 'app-login',
@@ -29,7 +30,8 @@ export class Login {
     this.erreur.set('');
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: (utilisateur) => this.router.navigateByUrl(this.auth.espaceDe(utilisateur.role)),
+      next: (utilisateur) =>
+        this.router.navigateByUrl(this.auth.espaceDe(utilisateur.role as Role)),
       error: (e: unknown) => {
         this.erreur.set(messageErreur(e));
         this.enCours.set(false);

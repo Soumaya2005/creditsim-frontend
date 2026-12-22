@@ -22,6 +22,11 @@ export class ApiService {
     return this.http.post<Simulation>('/api/public/simulation', { montant, dureeMois });
   }
 
+  // Assistant IA (chatbot)
+  askAssistant(question: string): Observable<{ answer: string }> {
+    return this.http.post<{ answer: string }>('/api/assistant/ask', { question });
+  }
+
   // Client
   mesDemandes(): Observable<Demande[]> {
     return this.http.get<Demande[]>('/api/client/demandes');
@@ -33,6 +38,19 @@ export class ApiService {
 
   deposerDemande(demande: DemandeRequest): Observable<Demande> {
     return this.http.post<Demande>('/api/client/demandes', demande);
+  }
+
+  modifierProfil(profil: {
+    nom: string;
+    prenom: string;
+    telephone: string;
+    adresse: string;
+  }): Observable<Utilisateur> {
+    return this.http.put<Utilisateur>('/api/client/profil', profil);
+  }
+
+  supprimerDemande(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/client/demandes/${id}`);
   }
 
   // Gestionnaire
@@ -53,7 +71,9 @@ export class ApiService {
   }
 
   commenter(id: number, commentaireInterne: string): Observable<DemandeDetail> {
-    return this.http.put<DemandeDetail>(`/api/gestionnaire/demandes/${id}/commentaire`, { commentaireInterne });
+    return this.http.put<DemandeDetail>(`/api/gestionnaire/demandes/${id}/commentaire`, {
+      commentaireInterne,
+    });
   }
 
   pdfDossier(id: number): Observable<Blob> {
@@ -79,5 +99,45 @@ export class ApiService {
 
   modifierParametre(nom: string, valeur: string): Observable<ParametreScoring> {
     return this.http.put<ParametreScoring>(`/api/admin/parametres/${nom}`, { valeur });
+  }
+
+  // === Admin - demandes ===
+
+  toutesLesDemandesAdmin(): Observable<DemandeDetail[]> {
+    return this.http.get<DemandeDetail[]>('/api/admin/demandes');
+  }
+
+  creerDemandeAdmin(demande: DemandeRequest): Observable<DemandeDetail> {
+    return this.http.post<DemandeDetail>('/api/admin/demandes', demande);
+  }
+
+  modifierDemandeAdmin(id: number, demande: DemandeRequest): Observable<DemandeDetail> {
+    return this.http.put<DemandeDetail>(`/api/admin/demandes/${id}`, demande);
+  }
+
+  supprimerDemandeAdmin(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/demandes/${id}`);
+  }
+
+  // === Admin - clients ===
+
+  tousLesClients(): Observable<Utilisateur[]> {
+    return this.http.get<Utilisateur[]>('/api/admin/clients');
+  }
+
+  modifierClient(
+    id: number,
+    profil: {
+      nom: string;
+      prenom: string;
+      telephone: string;
+      adresse: string;
+    },
+  ): Observable<Utilisateur> {
+    return this.http.put<Utilisateur>(`/api/admin/clients/${id}`, profil);
+  }
+
+  supprimerClient(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/clients/${id}`);
   }
 }
