@@ -1,62 +1,80 @@
-<div class="row justify-content-center">
-  <div class="col-lg-8">
-    <div class="card card-stat">
-      <div class="card-body p-4">
-        <h1 class="h4 mb-4">Créer mon compte client</h1>
+<div class="auth-carte">
+  <div class="auth-bandeau d-flex flex-column justify-content-center">
+    <h2>Créez votre compte client</h2>
+    <p class="opacity-75 mb-0">Une minute suffit pour déposer votre première demande de crédit.</p>
+    <ul>
+      <li>Inscription gratuite et sans engagement</li>
+      <li>Score et taux proposés dès l'envoi</li>
+      <li>Récapitulatif téléchargeable en PDF</li>
+    </ul>
+  </div>
 
-        @if (erreur()) {
-          <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
-        }
+  <div class="auth-formulaire">
+    <h1>Inscription</h1>
+    <p class="text-muted mb-4">Renseignez vos informations personnelles.</p>
 
-        <form [formGroup]="form" (ngSubmit)="inscrire()" novalidate>
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label" for="nom">Nom</label>
-              <input id="nom" class="form-control" formControlName="nom" [class.is-invalid]="invalide('nom')" />
-              <div class="invalid-feedback">Le nom est obligatoire.</div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" for="prenom">Prénom</label>
-              <input id="prenom" class="form-control" formControlName="prenom" [class.is-invalid]="invalide('prenom')" />
-              <div class="invalid-feedback">Le prénom est obligatoire.</div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" for="email">Adresse e-mail</label>
-              <input id="email" class="form-control" type="email" autocomplete="username" formControlName="email" [class.is-invalid]="invalide('email')" />
-              <div class="invalid-feedback">Saisissez une adresse e-mail valide.</div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" for="motDePasse">Mot de passe</label>
-              <input id="motDePasse" class="form-control" type="password" autocomplete="new-password" formControlName="motDePasse" [class.is-invalid]="invalide('motDePasse')" />
-              <div class="invalid-feedback">Au moins 6 caractères.</div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" for="cin">CIN</label>
-              <input id="cin" class="form-control" formControlName="cin" [class.is-invalid]="invalide('cin')" />
-              <div class="invalid-feedback">Le CIN est obligatoire.</div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" for="telephone">Téléphone</label>
-              <input id="telephone" class="form-control" type="tel" formControlName="telephone" [class.is-invalid]="invalide('telephone')" />
-              <div class="invalid-feedback">Le téléphone est obligatoire.</div>
-            </div>
-            <div class="col-md-8">
-              <label class="form-label" for="adresse">Adresse (facultatif)</label>
-              <input id="adresse" class="form-control" formControlName="adresse" />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label" for="dateNaissance">Date de naissance</label>
-              <input id="dateNaissance" class="form-control" type="date" [max]="aujourdhui" formControlName="dateNaissance" [class.is-invalid]="invalide('dateNaissance')" />
-              <div class="invalid-feedback">La date de naissance est obligatoire.</div>
-            </div>
-          </div>
+    @if (erreur()) {
+      <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+    }
 
-          <button class="btn btn-primary mt-4" type="submit" [disabled]="enCours()">
-            {{ enCours() ? 'Création...' : 'Créer mon compte' }}
-          </button>
-          <a class="btn btn-link mt-4" routerLink="/login">J'ai déjà un compte</a>
-        </form>
+    <form [formGroup]="form" (ngSubmit)="inscrire()" novalidate>
+      <div class="titre-section">Identité</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nom">Nom</label>
+          <input id="nom" class="form-control" formControlName="nom" [class.is-invalid]="invalide('nom')" />
+          <div class="invalid-feedback">Le nom est obligatoire.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="prenom">Prénom</label>
+          <input id="prenom" class="form-control" formControlName="prenom" [class.is-invalid]="invalide('prenom')" />
+          <div class="invalid-feedback">Le prénom est obligatoire.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="cin">CIN</label>
+          <input id="cin" class="form-control" formControlName="cin" [class.is-invalid]="invalide('cin')" />
+          <div class="invalid-feedback">Le CIN est obligatoire.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="dateNaissance">Date de naissance</label>
+          <input id="dateNaissance" class="form-control" type="date" [max]="aujourdhui" formControlName="dateNaissance" [class.is-invalid]="invalide('dateNaissance')" />
+          <div class="invalid-feedback">La date de naissance est obligatoire.</div>
+        </div>
       </div>
-    </div>
+
+      <div class="titre-section">Coordonnées</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="telephone">Téléphone</label>
+          <input id="telephone" class="form-control" type="tel" formControlName="telephone" [class.is-invalid]="invalide('telephone')" />
+          <div class="invalid-feedback">Le téléphone est obligatoire.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="adresse">Adresse (facultatif)</label>
+          <input id="adresse" class="form-control" formControlName="adresse" />
+        </div>
+      </div>
+
+      <div class="titre-section">Connexion</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="email">Adresse e-mail</label>
+          <input id="email" class="form-control" type="email" autocomplete="username" formControlName="email" [class.is-invalid]="invalide('email')" />
+          <div class="invalid-feedback">Saisissez une adresse e-mail valide.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="motDePasse">Mot de passe</label>
+          <input id="motDePasse" class="form-control" type="password" autocomplete="new-password" formControlName="motDePasse" [class.is-invalid]="invalide('motDePasse')" />
+          <div class="invalid-feedback">Au moins 6 caractères.</div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+        <button class="btn btn-primary btn-lg" type="submit" [disabled]="enCours()">
+          {{ enCours() ? 'Création...' : 'Créer mon compte' }}
+        </button>
+        <a routerLink="/login">J'ai déjà un compte</a>
+      </div>
+    </form>
   </div>
 </div>

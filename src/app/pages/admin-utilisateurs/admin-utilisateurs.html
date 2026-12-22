@@ -1,76 +1,362 @@
-<h1 class="h3 mb-4">Gestion des utilisateurs</h1>
+<div class="page-head">
+  <div>
+    <h1>Gestion des utilisateurs</h1>
+    <p class="sous-titre">Clients, gestionnaires et administrateurs de la plateforme.</p>
+  </div>
+  @if (onglet() === 'clients') {
+    <button class="btn btn-primary" type="button" (click)="ouvrir('ajoutClient')">+ Ajouter un client</button>
+  } @else {
+    <button class="btn btn-primary" type="button" (click)="ouvrir('ajoutCompte')">+ Ajouter un compte</button>
+  }
+</div>
 
-@if (erreur()) {
+@if (erreur() && !fenetre()) {
   <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
 }
 @if (message()) {
   <div class="alert alert-success" role="status">{{ message() }}</div>
 }
 
-<div class="card card-stat mb-4">
-  <div class="card-body">
-    <h2 class="h5 mb-3">Ajouter un compte</h2>
-    <form [formGroup]="form" (ngSubmit)="creer()" novalidate>
-      <div class="row g-3">
-        <div class="col-md-3">
-          <input class="form-control" placeholder="Nom" aria-label="Nom" formControlName="nom"
-                 [class.is-invalid]="form.controls.nom.touched && form.controls.nom.invalid" />
-        </div>
-        <div class="col-md-3">
-          <input class="form-control" placeholder="Prénom" aria-label="Prénom" formControlName="prenom"
-                 [class.is-invalid]="form.controls.prenom.touched && form.controls.prenom.invalid" />
-        </div>
-        <div class="col-md-3">
-          <input class="form-control" type="email" placeholder="E-mail" aria-label="E-mail" formControlName="email"
-                 [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
-        </div>
-        <div class="col-md-3">
-          <input class="form-control" type="password" placeholder="Mot de passe (6 caractères min.)" aria-label="Mot de passe"
-                 autocomplete="new-password" formControlName="motDePasse"
-                 [class.is-invalid]="form.controls.motDePasse.touched && form.controls.motDePasse.invalid" />
-        </div>
-        <div class="col-md-3">
-          <select class="form-select" aria-label="Rôle" formControlName="role">
-            @for (r of roles; track r) {
-              <option [value]="r">{{ r }}</option>
-            }
-          </select>
-        </div>
-        <div class="col-md-3">
-          <button class="btn btn-primary" type="submit" [disabled]="enCours()">Ajouter</button>
-        </div>
-      </div>
-    </form>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="tuile"><div class="icone">{{ clients().length }}</div><div><div class="valeur">{{ clients().length }}</div><div class="libelle">Clients</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tuile"><div class="icone orange">{{ equipe().length }}</div><div><div class="valeur">{{ equipe().length }}</div><div class="libelle">Équipe</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tuile"><div class="icone vert">{{ demandes().length }}</div><div><div class="valeur">{{ demandes().length }}</div><div class="libelle">Demandes</div></div></div>
   </div>
 </div>
 
-<div class="table-responsive card card-stat">
-  <table class="table table-hover align-middle mb-0 table-creditsim">
-    <thead>
-      <tr>
-        <th>N°</th>
-        <th>Nom</th>
-        <th>E-mail</th>
-        <th>Rôle</th>
-        <th>Créé le</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (u of utilisateurs(); track u.id) {
-        <tr>
-          <td>{{ u.id }}</td>
-          <td>{{ u.prenom }} {{ u.nom }}</td>
-          <td>{{ u.email }}</td>
-          <td><span class="badge text-bg-secondary">{{ u.role }}</span></td>
-          <td>{{ u.dateCreation | date: 'dd/MM/yyyy' }}</td>
-          <td class="text-end">
-            <button class="btn btn-sm btn-outline-danger" type="button" [disabled]="estMoi(u)" (click)="supprimer(u)">
-              Supprimer
-            </button>
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  <div class="onglets">
+    <button type="button" [class.actif]="onglet() === 'clients'" (click)="changerOnglet('clients')">Clients</button>
+    <button type="button" [class.actif]="onglet() === 'equipe'" (click)="changerOnglet('equipe')">Gestionnaires et administrateurs</button>
+  </div>
+  @if (onglet() === 'clients') {
+    <div class="barre-outils mb-3">
+      <input class="form-control" type="search" placeholder="Rechercher (nom, e-mail, CIN)" aria-label="Rechercher"
+             [value]="recherche()" (input)="changerRecherche($any($event.target).value)" />
+    </div>
+  }
 </div>
+
+@if (onglet() === 'clients') {
+  <div class="card card-stat carte-tableau">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle table-creditsim">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>CIN</th>
+            <th>Téléphone</th>
+            <th class="text-center">Demandes</th>
+            <th>Inscrit le</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of clientsFiltres(); track c.id) {
+            <tr>
+              <td>
+                <div class="cellule-personne">
+                  <span class="avatar">{{ c.prenom.charAt(0) }}{{ c.nom.charAt(0) }}</span>
+                  <div>
+                    <div class="principal">{{ c.prenom }} {{ c.nom }}</div>
+                    <div class="secondaire">{{ c.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ c.cin || '-' }}</td>
+              <td>{{ c.telephone || '-' }}</td>
+              <td class="text-center"><span class="score">{{ nombreDemandes(c.id) }}</span></td>
+              <td>{{ c.dateCreation | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-sm btn-outline-primary me-1" type="button" (click)="ouvrir('voirClient', c)">Voir</button>
+                <button class="btn btn-sm btn-outline-secondary me-1" type="button" (click)="ouvrir('modifierClient', c)">Modifier</button>
+                <button class="btn btn-sm btn-outline-danger" type="button" (click)="supprimerClient(c)">Supprimer</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vide">Aucun client.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+} @else {
+  <div class="card card-stat carte-tableau">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle table-creditsim">
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Rôle</th>
+            <th>Créé le</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of equipe(); track u.id) {
+            <tr>
+              <td>
+                <div class="cellule-personne">
+                  <span class="avatar">{{ u.prenom.charAt(0) }}{{ u.nom.charAt(0) }}</span>
+                  <div>
+                    <div class="principal">{{ u.prenom }} {{ u.nom }}</div>
+                    <div class="secondaire">{{ u.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge" [class]="u.role === 'ADMIN' ? 'role-admin' : 'role-gestionnaire'">{{ libellesRole[u.role] }}</span></td>
+              <td>{{ u.dateCreation | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-danger" type="button" [disabled]="estMoi(u)" (click)="supprimer(u)">
+                  Supprimer
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="vide">Aucun compte.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+<!-- ===== Fenêtre : ajouter un client ===== -->
+@if (fenetre() === 'ajoutClient') {
+  <div class="modal fenetre" tabindex="-1" role="dialog" aria-modal="true" (click)="fermer()">
+    <div class="modal-dialog modal-lg modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <form [formGroup]="formNouveauClient" (ngSubmit)="creerClient()" novalidate>
+          <div class="modal-header">
+            <h2 class="h5 mb-0">Ajouter un client</h2>
+            <button type="button" class="btn-close" aria-label="Fermer" (click)="fermer()"></button>
+          </div>
+          <div class="modal-body">
+            @if (erreur()) {
+              <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+            }
+            <div class="titre-section">Identité</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="nc-nom">Nom</label>
+                <input id="nc-nom" class="form-control" formControlName="nom" [class.is-invalid]="invalideClient('nom')" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="nc-prenom">Prénom</label>
+                <input id="nc-prenom" class="form-control" formControlName="prenom" [class.is-invalid]="invalideClient('prenom')" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="nc-cin">CIN</label>
+                <input id="nc-cin" class="form-control" formControlName="cin" [class.is-invalid]="invalideClient('cin')" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="nc-naissance">Date de naissance</label>
+                <input id="nc-naissance" class="form-control" type="date" [max]="aujourdhui" formControlName="dateNaissance" [class.is-invalid]="invalideClient('dateNaissance')" />
+              </div>
+            </div>
+            <div class="titre-section">Coordonnées</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="nc-tel">Téléphone</label>
+                <input id="nc-tel" class="form-control" type="tel" formControlName="telephone" [class.is-invalid]="invalideClient('telephone')" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="nc-adresse">Adresse (facultatif)</label>
+                <input id="nc-adresse" class="form-control" formControlName="adresse" />
+              </div>
+            </div>
+            <div class="titre-section">Compte</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="nc-email">Adresse e-mail</label>
+                <input id="nc-email" class="form-control" type="email" formControlName="email" [class.is-invalid]="invalideClient('email')" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="nc-mdp">Mot de passe (facultatif)</label>
+                <input id="nc-mdp" class="form-control" type="password" autocomplete="new-password" formControlName="motDePasse" [class.is-invalid]="invalideClient('motDePasse')" />
+                <div class="form-text">6 caractères minimum. Sans mot de passe, le client ne pourra pas se connecter.</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" (click)="fermer()">Annuler</button>
+            <button type="submit" class="btn btn-primary" [disabled]="enCours()">{{ enCours() ? 'Création...' : 'Ajouter le client' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== Fenêtre : ajouter un gestionnaire ou un administrateur ===== -->
+@if (fenetre() === 'ajoutCompte') {
+  <div class="modal fenetre" tabindex="-1" role="dialog" aria-modal="true" (click)="fermer()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <form [formGroup]="form" (ngSubmit)="creer()" novalidate>
+          <div class="modal-header">
+            <h2 class="h5 mb-0">Ajouter un compte</h2>
+            <button type="button" class="btn-close" aria-label="Fermer" (click)="fermer()"></button>
+          </div>
+          <div class="modal-body">
+            @if (erreur()) {
+              <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+            }
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="u-nom">Nom</label>
+                <input id="u-nom" class="form-control" formControlName="nom"
+                       [class.is-invalid]="form.controls.nom.touched && form.controls.nom.invalid" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="u-prenom">Prénom</label>
+                <input id="u-prenom" class="form-control" formControlName="prenom"
+                       [class.is-invalid]="form.controls.prenom.touched && form.controls.prenom.invalid" />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="u-email">E-mail</label>
+                <input id="u-email" class="form-control" type="email" formControlName="email"
+                       [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="u-mdp">Mot de passe</label>
+                <input id="u-mdp" class="form-control" type="password" placeholder="6 caractères min." autocomplete="new-password" formControlName="motDePasse"
+                       [class.is-invalid]="form.controls.motDePasse.touched && form.controls.motDePasse.invalid" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="u-role">Rôle</label>
+                <select id="u-role" class="form-select" formControlName="role">
+                  @for (r of roles; track r) {
+                    <option [value]="r">{{ libellesRole[r] }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" (click)="fermer()">Annuler</button>
+            <button type="submit" class="btn btn-primary" [disabled]="enCours()">Ajouter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== Fenêtre : modifier un client ===== -->
+@if (fenetre() === 'modifierClient' && clientSelectionne(); as c) {
+  <div class="modal fenetre" tabindex="-1" role="dialog" aria-modal="true" (click)="fermer()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <form [formGroup]="formClient" (ngSubmit)="modifierClient()" novalidate>
+          <div class="modal-header">
+            <h2 class="h5 mb-0">Modifier {{ c.prenom }} {{ c.nom }}</h2>
+            <button type="button" class="btn-close" aria-label="Fermer" (click)="fermer()"></button>
+          </div>
+          <div class="modal-body">
+            @if (erreur()) {
+              <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+            }
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="mc-nom">Nom</label>
+                <input id="mc-nom" class="form-control" formControlName="nom"
+                       [class.is-invalid]="formClient.controls.nom.touched && formClient.controls.nom.invalid" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="mc-prenom">Prénom</label>
+                <input id="mc-prenom" class="form-control" formControlName="prenom"
+                       [class.is-invalid]="formClient.controls.prenom.touched && formClient.controls.prenom.invalid" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="mc-tel">Téléphone</label>
+                <input id="mc-tel" class="form-control" formControlName="telephone" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="mc-adresse">Adresse</label>
+                <input id="mc-adresse" class="form-control" formControlName="adresse" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" (click)="fermer()">Annuler</button>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== Fenêtre : voir un client et ses demandes ===== -->
+@if (fenetre() === 'voirClient' && clientSelectionne(); as c) {
+  <div class="modal fenetre" tabindex="-1" role="dialog" aria-modal="true" (click)="fermer()">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="cellule-personne">
+            <span class="avatar avatar-lg">{{ c.prenom.charAt(0) }}{{ c.nom.charAt(0) }}</span>
+            <div>
+              <h2 class="h5 mb-0">{{ c.prenom }} {{ c.nom }}</h2>
+              <div class="secondaire">{{ c.email }}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close" aria-label="Fermer" (click)="fermer()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="titre-section">Informations</div>
+          <dl class="infos">
+            <div><dt>CIN</dt><dd>{{ c.cin || '-' }}</dd></div>
+            <div><dt>Date de naissance</dt><dd>{{ c.dateNaissance ? (c.dateNaissance | date: 'dd/MM/yyyy') : '-' }}</dd></div>
+            <div><dt>Âge</dt><dd>{{ c.age !== undefined ? c.age + ' ans' : '-' }}</dd></div>
+            <div><dt>Téléphone</dt><dd>{{ c.telephone || '-' }}</dd></div>
+            <div><dt>Adresse</dt><dd>{{ c.adresse || '-' }}</dd></div>
+            <div><dt>Inscrit le</dt><dd>{{ c.dateCreation | date: 'dd/MM/yyyy' }}</dd></div>
+          </dl>
+
+          <div class="titre-section">Demandes de crédit ({{ demandesDuClient().length }})</div>
+          @if (demandesDuClient().length === 0) {
+            <p class="text-muted mb-0">Ce client n'a déposé aucune demande.</p>
+          } @else {
+            <div class="table-responsive">
+              <table class="table align-middle table-creditsim">
+                <thead>
+                  <tr>
+                    <th>N°</th>
+                    <th>Date</th>
+                    <th class="text-end">Montant</th>
+                    <th class="text-end">Durée</th>
+                    <th class="text-center">Score</th>
+                    <th>Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (d of demandesDuClient(); track d.id) {
+                    <tr>
+                      <td class="fw-semibold">#{{ d.id }}</td>
+                      <td>{{ d.dateSoumission | date: 'dd/MM/yyyy' }}</td>
+                      <td class="text-end">{{ d.montant | number: '1.0-0' }} DH</td>
+                      <td class="text-end">{{ d.dureeMois }} mois</td>
+                      <td class="text-center"><span class="score">{{ d.scoreRisque ?? '-' }}</span></td>
+                      <td><span class="badge" [class]="classesStatut[d.statut]">{{ libellesStatut[d.statut] }}</span></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-danger me-auto" (click)="supprimerClient(c)">Supprimer ce client</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="ouvrir('modifierClient', c)">Modifier</button>
+          <button type="button" class="btn btn-light" (click)="fermer()">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

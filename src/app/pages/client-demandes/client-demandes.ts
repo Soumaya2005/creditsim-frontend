@@ -1,8 +1,9 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { messageErreur } from '../../core/erreurs';
+import { enregistrerFichier } from '../../core/telechargement';
 import { CLASSES_STATUT, Demande, LIBELLES_STATUT } from '../../core/models';
 
 /** Tableau de bord du client : ses demandes et leur statut. */
@@ -19,6 +20,11 @@ export class ClientDemandes {
   protected readonly erreur = signal('');
   protected readonly libelles = LIBELLES_STATUT;
   protected readonly classes = CLASSES_STATUT;
+  protected readonly acceptees = computed(() => this.demandes().filter((d) => d.statut === 'ACCEPTEE').length);
+  protected readonly enEtude = computed(
+    () => this.demandes().filter((d) => d.statut === 'EN_ETUDE' || d.statut === 'SOUMISE').length,
+  );
+  protected readonly refusees = computed(() => this.demandes().filter((d) => d.statut === 'REFUSEE').length);
 
   constructor() {
     this.charger();
@@ -42,6 +48,14 @@ export class ClientDemandes {
     if (!confirm('Voulez-vous vraiment supprimer cette demande ?')) return;
     this.api.supprimerDemande(id).subscribe({
       next: () => this.charger(),
+      error: (e: unknown) => this.erreur.set(messageErreur(e)),
+    });
+  }
+
+  /** Télécharge le récapitulatif PDF d'une demande. */
+  protected telecharger(id: number): void {
+    this.api.pdfDemandeClient(id).subscribe({
+      next: (blob) => enregistrerFichier(blob, `demande-${id}.pdf`),
       error: (e: unknown) => this.erreur.set(messageErreur(e)),
     });
   }

@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { messageErreur } from '../../core/erreurs';
+import { enregistrerFichier } from '../../core/telechargement';
 import { CLASSES_STATUT, Demande, LIBELLES_STATUT, StatutDemande } from '../../core/models';
 
 const DECISIONS: Record<StatutDemande, string> = {
@@ -38,11 +39,21 @@ export class ClientResultat {
     return d && d.mensualite !== null ? d.mensualite * d.dureeMois : null;
   });
 
+  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+
   constructor() {
-    const id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+    const id = this.id;
     this.api.maDemande(id).subscribe({
       next: (d) => this.demande.set(d),
       error: (e: unknown) => this.erreur.set(messageErreur(e, 'Demande introuvable.')),
+    });
+  }
+
+  /** Télécharge le récapitulatif PDF de la demande. */
+  protected telecharger(): void {
+    this.api.pdfDemandeClient(this.id).subscribe({
+      next: (blob) => enregistrerFichier(blob, `demande-${this.id}.pdf`),
+      error: (e: unknown) => this.erreur.set(messageErreur(e)),
     });
   }
 }

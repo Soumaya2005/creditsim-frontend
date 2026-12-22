@@ -8,63 +8,72 @@
 }
 
 @if (dossier(); as d) {
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">
-    Dossier n°{{ d.id }}
-    <span class="badge ms-2" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span>
-  </h1>
-  <button class="btn btn-outline-secondary" type="button" (click)="exporterPdf()">Exporter en PDF</button>
+<div class="page-head">
+  <div>
+    <h1>
+      Dossier n°{{ d.id }}
+      <span class="badge ms-2 fs-6 align-middle" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span>
+    </h1>
+    <p class="sous-titre">Déposé le {{ d.dateSoumission | date: 'dd/MM/yyyy HH:mm' }}</p>
+  </div>
+  <button class="btn btn-outline-primary" type="button" (click)="exporterPdf()">⬇ Exporter en PDF</button>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-6">
     <div class="card card-stat mb-3">
-      <div class="card-body">
-        <h2 class="h5">Client</h2>
-        <ul class="list-unstyled mb-0">
-          <li><strong>{{ d.clientPrenom }} {{ d.clientNom }}</strong> ({{ d.clientAge }} ans)</li>
-          <li>E-mail : {{ d.clientEmail }}</li>
-          <li>CIN : {{ d.clientCin }}</li>
-          <li>Téléphone : {{ d.clientTelephone }}</li>
-          <li>Adresse : {{ d.clientAdresse || '-' }}</li>
-          <li>Né(e) le : {{ d.clientDateNaissance | date: 'dd/MM/yyyy' }}</li>
-        </ul>
+      <div class="card-body p-4">
+        <div class="cellule-personne mb-3">
+          <span class="avatar avatar-lg">{{ d.clientPrenom.charAt(0) }}{{ d.clientNom.charAt(0) }}</span>
+          <div>
+            <div class="principal fs-5">{{ d.clientPrenom }} {{ d.clientNom }}</div>
+            <div class="secondaire">{{ d.clientAge }} ans</div>
+          </div>
+        </div>
+        <dl class="infos">
+          <div><dt>E-mail</dt><dd>{{ d.clientEmail }}</dd></div>
+          <div><dt>CIN</dt><dd>{{ d.clientCin }}</dd></div>
+          <div><dt>Téléphone</dt><dd>{{ d.clientTelephone }}</dd></div>
+          <div><dt>Adresse</dt><dd>{{ d.clientAdresse || '-' }}</dd></div>
+          <div><dt>Né(e) le</dt><dd>{{ d.clientDateNaissance | date: 'dd/MM/yyyy' }}</dd></div>
+        </dl>
       </div>
     </div>
 
     <div class="card card-stat">
-      <div class="card-body">
-        <h2 class="h5">Demande</h2>
-        <ul class="list-unstyled mb-0">
-          <li>Montant : <strong>{{ d.montant | number: '1.0-0' }} DH</strong> sur <strong>{{ d.dureeMois }} mois</strong></li>
-          <li>Revenus mensuels : {{ d.revenusMensuels | number: '1.0-0' }} DH</li>
-          <li>Charges mensuelles : {{ d.chargesMensuelles | number: '1.0-0' }} DH</li>
-          <li>Situation professionnelle : {{ d.situationPro }}</li>
-          <li>Déposée le : {{ d.dateSoumission | date: 'dd/MM/yyyy HH:mm' }}</li>
-        </ul>
+      <div class="card-body p-4">
+        <h2 class="card-titre">Demande</h2>
+        <dl class="infos">
+          <div><dt>Montant</dt><dd>{{ d.montant | number: '1.0-0' }} DH</dd></div>
+          <div><dt>Durée</dt><dd>{{ d.dureeMois }} mois</dd></div>
+          <div><dt>Revenus mensuels</dt><dd>{{ d.revenusMensuels | number: '1.0-0' }} DH</dd></div>
+          <div><dt>Charges mensuelles</dt><dd>{{ d.chargesMensuelles | number: '1.0-0' }} DH</dd></div>
+          <div><dt>Situation professionnelle</dt><dd>{{ d.situationPro }}</dd></div>
+          <div><dt>Déposée le</dt><dd>{{ d.dateSoumission | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+        </dl>
       </div>
     </div>
   </div>
 
   <div class="col-lg-6">
     <div class="card card-stat mb-3">
-      <div class="card-body">
-        <h2 class="h5">
+      <div class="card-body p-4">
+        <h2 class="card-titre">
           <span class="pastille me-1" [class]="'pastille pastille-' + d.couleur"></span> Analyse automatique
         </h2>
-        <ul class="list-unstyled mb-2">
-          <li>Score : <strong>{{ d.scoreRisque ?? '-' }} / 100</strong> ({{ d.couleur }})</li>
-          <li>Taux proposé : {{ d.tauxPropose !== null ? (d.tauxPropose | number: '1.2-2') + ' %' : '-' }}</li>
-          <li>Mensualité : {{ d.mensualite !== null ? (d.mensualite | number: '1.2-2') + ' DH' : '-' }}</li>
-          <li>Traité par : {{ d.gestionnaireNom || 'non affecté' }}</li>
-        </ul>
+        <dl class="infos mb-3">
+          <div><dt>Score</dt><dd>{{ d.scoreRisque ?? '-' }} / 100 ({{ d.couleur }})</dd></div>
+          <div><dt>Taux proposé</dt><dd>{{ d.tauxPropose !== null ? (d.tauxPropose | number: '1.2-2') + ' %' : '-' }}</dd></div>
+          <div><dt>Mensualité</dt><dd>{{ d.mensualite !== null ? (d.mensualite | number: '1.2-2') + ' DH' : '-' }}</dd></div>
+          <div><dt>Traité par</dt><dd>{{ d.gestionnaireNom || 'non affecté' }}</dd></div>
+        </dl>
         <p class="mb-0 small text-muted">{{ d.motifDecision }}</p>
       </div>
     </div>
 
     <div class="card card-stat">
-      <div class="card-body">
-        <h2 class="h5">Décision finale</h2>
+      <div class="card-body p-4">
+        <h2 class="card-titre">Décision finale</h2>
         <form [formGroup]="form" novalidate>
           <div class="mb-3">
             <label class="form-label" for="motif">Motif (obligatoire pour un rejet)</label>

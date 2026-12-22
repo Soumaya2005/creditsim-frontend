@@ -1,15 +1,20 @@
-<div class="row justify-content-center">
+<div class="page-head">
+  <div>
+    <h1>Nouvelle demande de crédit</h1>
+    <p class="sous-titre">Votre âge est déduit de votre date de naissance. Le résultat s'affiche dès l'envoi ; l'analyse par l'IA peut prendre quelques secondes.</p>
+  </div>
+</div>
+
+<div class="row g-4">
   <div class="col-lg-8">
     <div class="card card-stat">
       <div class="card-body p-4">
-        <h1 class="h4 mb-1">Nouvelle demande de crédit</h1>
-        <p class="text-muted mb-4">Votre âge est déduit de votre date de naissance. Le résultat s'affiche dès l'envoi ; l'analyse par l'IA peut prendre quelques secondes.</p>
-
         @if (erreur()) {
         <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
         }
 
         <form [formGroup]="form" (ngSubmit)="soumettre()" novalidate>
+          <div class="titre-section">Le crédit souhaité</div>
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label" for="montant">Montant demandé (DH)</label>
@@ -21,6 +26,10 @@
               <input id="dureeMois" class="form-control" type="number" formControlName="dureeMois" [class.is-invalid]="invalide('dureeMois')" />
               <div class="invalid-feedback">La durée doit être comprise entre 6 et 360 mois.</div>
             </div>
+          </div>
+
+          <div class="titre-section">Votre situation</div>
+          <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label" for="revenusMensuels">Revenus mensuels nets (DH)</label>
               <input id="revenusMensuels" class="form-control" type="number" formControlName="revenusMensuels" [class.is-invalid]="invalide('revenusMensuels')" />
@@ -41,11 +50,27 @@
             </div>
           </div>
 
-          <button class="btn btn-primary mt-4" type="submit" [disabled]="enCours()">
-            {{ enCours() ? 'Analyse en cours...' : 'Envoyer ma demande' }}
-          </button>
-          <a class="btn btn-link mt-4" routerLink="/client/demandes">Annuler</a>
+          <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+            <button class="btn btn-primary btn-lg" type="submit" [disabled]="enCours()">
+              {{ enCours() ? 'Analyse en cours...' : 'Envoyer ma demande' }}
+            </button>
+            <a routerLink="/client/demandes">Annuler</a>
+          </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-stat">
+      <div class="card-body p-4">
+        <h2 class="card-titre">Avant d'envoyer</h2>
+        <ul class="list-unstyled small text-muted mb-0">
+          <li class="mb-2">• Indiquez vos revenus nets, après impôts.</li>
+          <li class="mb-2">• Les charges sont les crédits déjà en cours.</li>
+          <li class="mb-2">• Vous recevez un score, un taux et une mensualité tout de suite.</li>
+          <li>• Un gestionnaire confirme ensuite la décision.</li>
+        </ul>
       </div>
     </div>
   </div>

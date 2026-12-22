@@ -1,35 +1,42 @@
-<div class="row justify-content-center">
-  <div class="col-md-6 col-lg-5">
-    <div class="card card-stat">
-      <div class="card-body p-4">
-        <h1 class="h4 mb-4">Connexion</h1>
+<div class="auth-carte etroite">
+  <div class="auth-bandeau d-flex flex-column justify-content-center">
+    <h2>Bon retour sur CreditSim</h2>
+    <p class="opacity-75 mb-0">Accédez à votre espace pour suivre vos demandes de crédit.</p>
+    <ul>
+      <li>Réponse préliminaire immédiate</li>
+      <li>Suivi de vos dossiers en temps réel</li>
+      <li>Connexion sécurisée</li>
+    </ul>
+  </div>
 
-        @if (erreur()) {
-          <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
-        }
+  <div class="auth-formulaire d-flex flex-column justify-content-center">
+    <h1>Connexion</h1>
+    <p class="text-muted mb-4">Saisissez vos identifiants pour continuer.</p>
 
-        <form [formGroup]="form" (ngSubmit)="connecter()" novalidate>
-          <div class="mb-3">
-            <label class="form-label" for="email">Adresse e-mail</label>
-            <input id="email" class="form-control" type="email" autocomplete="username" formControlName="email"
-                   [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
-            <div class="invalid-feedback">Saisissez une adresse e-mail valide.</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="password">Mot de passe</label>
-            <input id="password" class="form-control" type="password" autocomplete="current-password" formControlName="password"
-                   [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid" />
-            <div class="invalid-feedback">Le mot de passe est obligatoire.</div>
-          </div>
-          <button class="btn btn-primary w-100" type="submit" [disabled]="enCours()">
-            {{ enCours() ? 'Connexion...' : 'Se connecter' }}
-          </button>
-        </form>
+    @if (erreur()) {
+      <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+    }
 
-        <p class="text-center mt-3 mb-0">
-          Pas encore de compte ? <a routerLink="/inscription">Inscrivez-vous</a>
-        </p>
+    <form [formGroup]="form" (ngSubmit)="connecter()" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="email">Adresse e-mail</label>
+        <input id="email" class="form-control" type="email" autocomplete="username" placeholder="nom@exemple.com" formControlName="email"
+               [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+        <div class="invalid-feedback">Saisissez une adresse e-mail valide.</div>
       </div>
-    </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">Mot de passe</label>
+        <input id="password" class="form-control" type="password" autocomplete="current-password" placeholder="Votre mot de passe" formControlName="password"
+               [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid" />
+        <div class="invalid-feedback">Le mot de passe est obligatoire.</div>
+      </div>
+      <button class="btn btn-primary btn-lg w-100" type="submit" [disabled]="enCours()">
+        {{ enCours() ? 'Connexion...' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <p class="text-center mt-4 mb-0 text-muted">
+      Pas encore de compte ? <a class="fw-semibold" routerLink="/inscription">Inscrivez-vous</a>
+    </p>
   </div>
 </div>

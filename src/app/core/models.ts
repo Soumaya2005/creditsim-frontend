@@ -12,6 +12,7 @@ export interface Utilisateur {
   adresse?: string;
   cin?: string;
   dateNaissance?: string;
+  age?: number;
   dateCreation?: string;  // <-- AJOUTÉ
 }
 
@@ -41,12 +42,31 @@ export interface CreerUtilisateurRequest {
   role: Role;
 }
 
+/** Informations d'un client créé par l'administrateur (mot de passe facultatif). */
+export interface NouveauClientRequest {
+  nom: string;
+  prenom: string;
+  email: string;
+  motDePasse?: string;
+  cin: string;
+  telephone: string;
+  adresse: string;
+  dateNaissance: string;
+}
+
 export interface DemandeRequest {
   montant: number;
   dureeMois: number;
   revenusMensuels: number;
   chargesMensuelles: number;
   situationPro: string;
+}
+
+/** Demande créée par l'administrateur : pour un client existant ou pour un nouveau client. */
+export interface AdminDemandeRequest {
+  clientId?: number;
+  nouveauClient?: NouveauClientRequest;
+  demande: DemandeRequest;
 }
 
 /** Demande vue par le client (sans la note interne). */
@@ -129,9 +149,16 @@ export const LIBELLES_STATUT: Record<StatutDemande, string> = {
   REFUSEE: 'Refusée',
 };
 
+/** Classes CSS des pastilles de statut (couleurs définies dans styles.css). */
 export const CLASSES_STATUT: Record<StatutDemande, string> = {
-  SOUMISE: 'bg-secondary',
-  EN_ETUDE: 'bg-warning text-dark',
-  ACCEPTEE: 'bg-success',
-  REFUSEE: 'bg-danger',
+  SOUMISE: 'statut statut-soumise',
+  EN_ETUDE: 'statut statut-en-etude',
+  ACCEPTEE: 'statut statut-acceptee',
+  REFUSEE: 'statut statut-refusee',
+};
+
+export const LIBELLES_ROLE: Record<Role, string> = {
+  CLIENT: 'Client',
+  GESTIONNAIRE: 'Gestionnaire',
+  ADMIN: 'Administrateur',
 };

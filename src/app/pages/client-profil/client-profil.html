@@ -1,39 +1,47 @@
-<div class="container mt-4">
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <div class="card card-stat">
-        <div class="card-body p-4">
-          <h2 class="h4 mb-3">Mon profil</h2>
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="page-head">
+      <div>
+        <h1>Mon profil</h1>
+        <p class="sous-titre">Mettez à jour vos informations personnelles.</p>
+      </div>
+    </div>
 
-          @if (message()) {
-          <div class="alert alert-success">{{ message() }}</div>
-          }
-          @if (erreur()) {
-          <div class="alert alert-danger">{{ erreur() }}</div>
-          }
+    <div class="card card-stat">
+      <div class="card-body p-4">
+        @if (message()) {
+        <div class="alert alert-success">{{ message() }}</div>
+        }
+        @if (erreur()) {
+        <div class="alert alert-danger">{{ erreur() }}</div>
+        }
 
-          <form [formGroup]="form" (ngSubmit)="sauvegarder()">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label">Nom</label>
-                <input type="text" class="form-control" formControlName="nom">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Prénom</label>
-                <input type="text" class="form-control" formControlName="prenom">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Téléphone</label>
-                <input type="text" class="form-control" formControlName="telephone">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Adresse</label>
-                <input type="text" class="form-control" formControlName="adresse">
-              </div>
+        <form [formGroup]="form" (ngSubmit)="sauvegarder()">
+          <div class="titre-section">Identité</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="nom">Nom</label>
+              <input id="nom" type="text" class="form-control" formControlName="nom">
             </div>
-            <button class="btn btn-primary mt-4" type="submit">Enregistrer les modifications</button>
-          </form>
-        </div>
+            <div class="col-md-6">
+              <label class="form-label" for="prenom">Prénom</label>
+              <input id="prenom" type="text" class="form-control" formControlName="prenom">
+            </div>
+          </div>
+
+          <div class="titre-section">Coordonnées</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="telephone">Téléphone</label>
+              <input id="telephone" type="text" class="form-control" formControlName="telephone">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adresse">Adresse</label>
+              <input id="adresse" type="text" class="form-control" formControlName="adresse">
+            </div>
+          </div>
+          <button class="btn btn-primary mt-4" type="submit">Enregistrer les modifications</button>
+        </form>
       </div>
     </div>
   </div>

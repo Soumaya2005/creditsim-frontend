@@ -36,6 +36,14 @@ export class GestionnaireDemandes {
     () => this.demandes().filter((d) => d.statut === 'EN_ETUDE' || d.statut === 'SOUMISE').length,
   );
 
+  protected readonly acceptees = computed(() => this.demandes().filter((d) => d.statut === 'ACCEPTEE').length);
+  protected readonly refusees = computed(() => this.demandes().filter((d) => d.statut === 'REFUSEE').length);
+
+  /** Classe CSS de la pastille de score selon la couleur calculée par le backend. */
+  protected classeScore(couleur: string): string {
+    return couleur === 'VERT' ? 'score-vert' : couleur === 'ROUGE' ? 'score-rouge' : 'score-orange';
+  }
+
   constructor() {
     this.api.toutesLesDemandes().subscribe({
       next: (liste) => {

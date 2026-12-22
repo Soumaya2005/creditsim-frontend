@@ -1,71 +1,258 @@
-<h1 class="h3 mb-4">Gestion des demandes</h1>
+<div class="page-head">
+  <div>
+    <h1>Gestion des demandes</h1>
+    <p class="sous-titre">Toutes les demandes de crédit de la plateforme.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="ouvrirAjout()">+ Ajouter une demande</button>
+</div>
 
-@if (erreur()) {
+@if (erreur() && !ajoutOuvert()) {
 <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
 }
 @if (message()) {
 <div class="alert alert-success" role="status">{{ message() }}</div>
 }
 
-<!-- Formulaire de création de demande -->
-<div class="card card-stat mb-4">
-  <div class="card-body">
-    <h2 class="h5 mb-3">Ajouter une demande</h2>
-    <form [formGroup]="formDemande" (ngSubmit)="creerDemande()" novalidate>
-      <div class="row g-3">
-        <div class="col-md-3">
-          <input class="form-control" type="number" placeholder="Montant" formControlName="montant" />
-        </div>
-        <div class="col-md-3">
-          <input class="form-control" type="number" placeholder="Durée (mois)" formControlName="dureeMois" />
-        </div>
-        <div class="col-md-3">
-          <input class="form-control" type="number" placeholder="Revenus mensuels" formControlName="revenusMensuels" />
-        </div>
-        <div class="col-md-3">
-          <input class="form-control" type="number" placeholder="Charges mensuelles" formControlName="chargesMensuelles" />
-        </div>
-        <div class="col-md-3">
-          <select class="form-select" formControlName="situationPro">
-            @for (s of situations; track s.valeur) {
-            <option [value]="s.valeur">{{ s.libelle }}</option>
-            }
-          </select>
-        </div>
-        <div class="col-md-3">
-          <button class="btn btn-primary" type="submit" [disabled]="enCours()">Ajouter</button>
-        </div>
-      </div>
-    </form>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="tuile"><div class="icone">{{ demandes().length }}</div><div><div class="valeur">{{ demandes().length }}</div><div class="libelle">Demandes</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tuile"><div class="icone orange">…</div><div><div class="valeur">{{ enEtude() }}</div><div class="libelle">En étude</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tuile"><div class="icone vert">✓</div><div><div class="valeur">{{ acceptees() }}</div><div class="libelle">Acceptées</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tuile"><div class="icone rouge">✕</div><div><div class="valeur">{{ refusees() }}</div><div class="libelle">Refusées</div></div></div>
   </div>
 </div>
 
-<!-- Tableau des demandes -->
-<div class="table-responsive card card-stat">
-  <table class="table table-hover align-middle mb-0">
-    <thead>
-    <tr>
-      <th>N°</th>
-      <th>Client</th>
-      <th>Montant</th>
-      <th>Durée</th>
-      <th>Statut</th>
-      <th></th>
-    </tr>
-    </thead>
-    <tbody>
-    @for (d of demandes(); track d.id) {
-    <tr>
-      <td>{{ d.id }}</td>
-      <td>{{ d.clientPrenom }} {{ d.clientNom }}</td>
-      <td>{{ d.montant | number: '1.0-0' }} DH</td>
-      <td>{{ d.dureeMois }} mois</td>
-      <td><span class="badge bg-secondary">{{ d.statut }}</span></td>
-      <td class="text-end">
-        <button class="btn btn-sm btn-outline-danger" (click)="supprimer(d.id)">Supprimer</button>
-      </td>
-    </tr>
-    }
-    </tbody>
-  </table>
+<div class="barre-outils mb-3">
+  <input class="form-control" type="search" placeholder="Rechercher (nom, CIN)" aria-label="Rechercher"
+         [value]="recherche()" (input)="changerRecherche($any($event.target).value)" />
+  <select class="form-select" aria-label="Filtrer par statut" [value]="statutFiltre()" (change)="changerStatut($any($event.target).value)">
+    <option value="">Tous les statuts</option>
+    <option value="SOUMISE">Soumise</option>
+    <option value="EN_ETUDE">En étude</option>
+    <option value="ACCEPTEE">Acceptée</option>
+    <option value="REFUSEE">Refusée</option>
+  </select>
 </div>
+
+<div class="card card-stat carte-tableau">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle table-creditsim">
+      <thead>
+      <tr>
+        <th>N°</th>
+        <th>Client</th>
+        <th class="text-end">Montant</th>
+        <th class="text-end">Durée</th>
+        <th class="text-center">Score</th>
+        <th>Statut</th>
+        <th>Date</th>
+        <th class="text-end">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      @for (d of filtrees(); track d.id) {
+      <tr>
+        <td class="fw-semibold">#{{ d.id }}</td>
+        <td>
+          <div class="cellule-personne">
+            <span class="avatar">{{ d.clientPrenom.charAt(0) }}{{ d.clientNom.charAt(0) }}</span>
+            <div>
+              <div class="principal">{{ d.clientPrenom }} {{ d.clientNom }}</div>
+              <div class="secondaire">{{ d.clientCin }}</div>
+            </div>
+          </div>
+        </td>
+        <td class="text-end fw-semibold">{{ d.montant | number: '1.0-0' }} DH</td>
+        <td class="text-end">{{ d.dureeMois }} mois</td>
+        <td class="text-center"><span class="score">{{ d.scoreRisque ?? '-' }}</span></td>
+        <td><span class="badge" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span></td>
+        <td>{{ d.dateSoumission | date: 'dd/MM/yyyy' }}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-primary me-1" type="button" (click)="voir(d)">Voir</button>
+          <button class="btn btn-sm btn-outline-danger" type="button" (click)="supprimer(d.id)">Supprimer</button>
+        </td>
+      </tr>
+      } @empty {
+      <tr><td colspan="8" class="vide">Aucune demande.</td></tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Fenêtre : ajouter une demande ===== -->
+@if (ajoutOuvert()) {
+<div class="modal fenetre" tabindex="-1" role="dialog" aria-modal="true" (click)="fermerAjout()">
+  <div class="modal-dialog modal-lg modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="h5 mb-0">Ajouter une demande</h2>
+        <button type="button" class="btn-close" aria-label="Fermer" (click)="fermerAjout()"></button>
+      </div>
+      <div class="modal-body">
+        @if (erreur()) {
+        <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+        }
+
+        <div class="titre-section">Client</div>
+        <div class="onglets">
+          <button type="button" [class.actif]="modeClient() === 'nouveau'" (click)="changerMode('nouveau')">Nouveau client</button>
+          <button type="button" [class.actif]="modeClient() === 'existant'" (click)="changerMode('existant')">Client existant</button>
+        </div>
+
+        @if (modeClient() === 'existant') {
+        <form [formGroup]="formExistant" novalidate>
+          <label class="form-label" for="a-client">Choisir un client</label>
+          <select id="a-client" class="form-select" formControlName="clientId"
+                  [class.is-invalid]="formExistant.controls.clientId.touched && formExistant.controls.clientId.invalid">
+            <option [ngValue]="null">-- Sélectionner --</option>
+            @for (c of clients(); track c.id) {
+            <option [ngValue]="c.id">{{ c.prenom }} {{ c.nom }} - {{ c.cin }}</option>
+            }
+          </select>
+          <div class="invalid-feedback">Choisissez un client.</div>
+        </form>
+        } @else {
+        <form [formGroup]="formNouveau" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="a-nom">Nom</label>
+              <input id="a-nom" class="form-control" formControlName="nom" [class.is-invalid]="invalideNouveau('nom')" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="a-prenom">Prénom</label>
+              <input id="a-prenom" class="form-control" formControlName="prenom" [class.is-invalid]="invalideNouveau('prenom')" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="a-cin">CIN</label>
+              <input id="a-cin" class="form-control" formControlName="cin" [class.is-invalid]="invalideNouveau('cin')" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="a-naissance">Date de naissance (l'âge en est déduit)</label>
+              <input id="a-naissance" class="form-control" type="date" [max]="aujourdhui" formControlName="dateNaissance" [class.is-invalid]="invalideNouveau('dateNaissance')" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="a-tel">Téléphone</label>
+              <input id="a-tel" class="form-control" type="tel" formControlName="telephone" [class.is-invalid]="invalideNouveau('telephone')" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="a-adresse">Adresse (facultatif)</label>
+              <input id="a-adresse" class="form-control" formControlName="adresse" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="a-email">Adresse e-mail</label>
+              <input id="a-email" class="form-control" type="email" formControlName="email" [class.is-invalid]="invalideNouveau('email')" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="a-mdp">Mot de passe (facultatif)</label>
+              <input id="a-mdp" class="form-control" type="password" autocomplete="new-password" formControlName="motDePasse" [class.is-invalid]="invalideNouveau('motDePasse')" />
+              <div class="form-text">Sans mot de passe, le client ne pourra pas se connecter.</div>
+            </div>
+          </div>
+        </form>
+        }
+
+        <div class="titre-section">Demande de crédit</div>
+        <form [formGroup]="formDemande" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="d-montant">Montant demandé (DH)</label>
+              <input id="d-montant" class="form-control" type="number" formControlName="montant" [class.is-invalid]="invalideDemande('montant')" />
+              <div class="invalid-feedback">Le montant minimum est de 1 000 DH.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="d-duree">Durée (mois)</label>
+              <input id="d-duree" class="form-control" type="number" formControlName="dureeMois" [class.is-invalid]="invalideDemande('dureeMois')" />
+              <div class="invalid-feedback">Entre 6 et 360 mois.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="d-revenus">Revenus mensuels (DH)</label>
+              <input id="d-revenus" class="form-control" type="number" formControlName="revenusMensuels" [class.is-invalid]="invalideDemande('revenusMensuels')" />
+              <div class="invalid-feedback">Indiquez les revenus mensuels.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="d-charges">Charges mensuelles (DH)</label>
+              <input id="d-charges" class="form-control" type="number" formControlName="chargesMensuelles" [class.is-invalid]="invalideDemande('chargesMensuelles')" />
+              <div class="invalid-feedback">Indiquez 0 s'il n'y a pas de charges.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="d-situation">Situation professionnelle</label>
+              <select id="d-situation" class="form-select" formControlName="situationPro">
+                @for (s of situations; track s.valeur) {
+                <option [value]="s.valeur">{{ s.libelle }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </form>
+        <p class="text-muted small mt-3 mb-0">La demande est analysée comme si le client l'avait déposée (score, taux et décision préliminaire).</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" (click)="fermerAjout()">Annuler</button>
+        <button type="button" class="btn btn-primary" [disabled]="enCours()" (click)="creerDemande()">
+          {{ enCours() ? 'Analyse en cours...' : 'Ajouter la demande' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- ===== Fenêtre : voir une demande ===== -->
+@if (detail(); as d) {
+<div class="modal fenetre" tabindex="-1" role="dialog" aria-modal="true" (click)="fermerDetail()">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="h5 mb-0">
+          Demande n°{{ d.id }}
+          <span class="badge ms-2" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span>
+        </h2>
+        <button type="button" class="btn-close" aria-label="Fermer" (click)="fermerDetail()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="titre-section">Client</div>
+        <dl class="infos">
+          <div><dt>Nom</dt><dd>{{ d.clientPrenom }} {{ d.clientNom }} ({{ d.clientAge }} ans)</dd></div>
+          <div><dt>E-mail</dt><dd>{{ d.clientEmail }}</dd></div>
+          <div><dt>CIN</dt><dd>{{ d.clientCin }}</dd></div>
+          <div><dt>Téléphone</dt><dd>{{ d.clientTelephone }}</dd></div>
+          <div><dt>Adresse</dt><dd>{{ d.clientAdresse || '-' }}</dd></div>
+          <div><dt>Né(e) le</dt><dd>{{ d.clientDateNaissance | date: 'dd/MM/yyyy' }}</dd></div>
+        </dl>
+
+        <div class="titre-section">Demande</div>
+        <dl class="infos">
+          <div><dt>Montant</dt><dd>{{ d.montant | number: '1.0-0' }} DH</dd></div>
+          <div><dt>Durée</dt><dd>{{ d.dureeMois }} mois</dd></div>
+          <div><dt>Revenus mensuels</dt><dd>{{ d.revenusMensuels | number: '1.0-0' }} DH</dd></div>
+          <div><dt>Charges mensuelles</dt><dd>{{ d.chargesMensuelles | number: '1.0-0' }} DH</dd></div>
+          <div><dt>Situation professionnelle</dt><dd>{{ d.situationPro }}</dd></div>
+          <div><dt>Déposée le</dt><dd>{{ d.dateSoumission | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+        </dl>
+
+        <div class="titre-section">Analyse et décision</div>
+        <dl class="infos">
+          <div><dt>Score</dt><dd>{{ d.scoreRisque ?? '-' }} / 100</dd></div>
+          <div><dt>Taux proposé</dt><dd>{{ d.tauxPropose !== null ? (d.tauxPropose | number: '1.2-2') + ' %' : '-' }}</dd></div>
+          <div><dt>Mensualité</dt><dd>{{ d.mensualite !== null ? (d.mensualite | number: '1.2-2') + ' DH' : '-' }}</dd></div>
+          <div><dt>Traité par</dt><dd>{{ d.gestionnaireNom || 'non affecté' }}</dd></div>
+        </dl>
+        @if (d.motifDecision) {
+        <p class="small text-muted mt-3 mb-0">{{ d.motifDecision }}</p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-danger me-auto" (click)="supprimer(d.id)">Supprimer</button>
+        <button type="button" class="btn btn-light" (click)="fermerDetail()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+}

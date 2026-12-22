@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { messageErreur } from '../../core/erreurs';
 import { DemandeRequest, SITUATIONS_PRO } from '../../core/models';
@@ -12,6 +12,7 @@ import { DemandeRequest, SITUATIONS_PRO } from '../../core/models';
 })
 export class ClientNouvelleDemande {
   private readonly api = inject(ApiService);
+  private readonly router = inject(Router);
 
   protected readonly situations = SITUATIONS_PRO;
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -48,11 +49,7 @@ export class ClientNouvelleDemande {
     this.enCours.set(true);
     this.erreur.set('');
     this.api.deposerDemande(demande).subscribe({
-      next: () => {
-        this.enCours.set(false);
-        this.erreur.set(''); // ou afficher un message de succès
-        // rediriger ou afficher un message
-      },
+      next: (creee) => this.router.navigate(['/client/demandes', creee.id]),
       error: (e: unknown) => {
         this.erreur.set(messageErreur(e));
         this.enCours.set(false);

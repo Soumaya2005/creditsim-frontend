@@ -2,18 +2,28 @@
 
 @if (erreur()) {
   <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
-} @else if (demande(); as d) {
+}
+
+@if (demande(); as d) {
+  <div class="page-head">
+    <div>
+      <h1>Demande n°{{ d.id }}</h1>
+      <p class="sous-titre">Déposée le {{ d.dateSoumission | date: 'dd/MM/yyyy' }}</p>
+    </div>
+    <button class="btn btn-outline-primary" type="button" (click)="telecharger()">⬇ Télécharger mes informations (PDF)</button>
+  </div>
+
   <div class="row g-4">
     <div class="col-lg-5">
       <div class="card card-stat h-100">
-        <div class="card-body text-center">
-          <p class="text-muted mb-1">Demande n°{{ d.id }} - {{ d.dateSoumission | date: 'dd/MM/yyyy' }}</p>
-          <h1 class="h2 mb-3">{{ decision() }}</h1>
+        <div class="card-body text-center p-4">
+          <p class="text-muted small text-uppercase mb-1">Décision</p>
+          <h2 class="display-6 fw-bold mb-3">{{ decision() }}</h2>
           <span class="badge fs-6 mb-4" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span>
 
           @if (d.scoreRisque !== null) {
             <p class="mb-1">Score de risque : <strong>{{ d.scoreRisque }} / 100</strong></p>
-            <div class="progress mb-3" role="progressbar" aria-label="Score" style="height: 1.2rem">
+            <div class="progress mb-3" role="progressbar" aria-label="Score" style="height: 1rem; border-radius: 10px">
               <div class="progress-bar" [class]="classeScore()" [style.width.%]="d.scoreRisque"></div>
             </div>
           }
@@ -26,21 +36,21 @@
 
     <div class="col-lg-7">
       <div class="card card-stat mb-3">
-        <div class="card-body">
-          <h2 class="h5">Conditions proposées</h2>
+        <div class="card-body p-4">
+          <h2 class="card-titre">Conditions proposées</h2>
           @if (d.tauxPropose !== null && d.mensualite !== null) {
-            <div class="row text-center">
+            <div class="row text-center g-2">
               <div class="col-4">
                 <div class="text-muted small">Taux annuel</div>
-                <div class="fs-4 fw-bold">{{ d.tauxPropose | number: '1.2-2' }} %</div>
+                <div class="fs-4 fw-bold text-primary">{{ d.tauxPropose | number: '1.2-2' }} %</div>
               </div>
               <div class="col-4">
                 <div class="text-muted small">Mensualité</div>
-                <div class="fs-4 fw-bold">{{ d.mensualite | number: '1.2-2' }} DH</div>
+                <div class="fs-4 fw-bold text-primary">{{ d.mensualite | number: '1.2-2' }} DH</div>
               </div>
               <div class="col-4">
                 <div class="text-muted small">Coût total</div>
-                <div class="fs-4 fw-bold">{{ coutTotal() | number: '1.0-0' }} DH</div>
+                <div class="fs-4 fw-bold text-primary">{{ coutTotal() | number: '1.0-0' }} DH</div>
               </div>
             </div>
           } @else {
@@ -50,27 +60,28 @@
       </div>
 
       <div class="card card-stat mb-3">
-        <div class="card-body">
-          <h2 class="h5">Votre demande</h2>
-          <ul class="list-unstyled mb-0">
-            <li>Montant : <strong>{{ d.montant | number: '1.0-0' }} DH</strong> sur <strong>{{ d.dureeMois }} mois</strong></li>
-            <li>Revenus mensuels : {{ d.revenusMensuels | number: '1.0-0' }} DH</li>
-            <li>Charges mensuelles : {{ d.chargesMensuelles | number: '1.0-0' }} DH</li>
-            <li>Situation professionnelle : {{ d.situationPro }}</li>
-          </ul>
+        <div class="card-body p-4">
+          <h2 class="card-titre">Votre demande</h2>
+          <dl class="infos">
+            <div><dt>Montant</dt><dd>{{ d.montant | number: '1.0-0' }} DH</dd></div>
+            <div><dt>Durée</dt><dd>{{ d.dureeMois }} mois</dd></div>
+            <div><dt>Revenus mensuels</dt><dd>{{ d.revenusMensuels | number: '1.0-0' }} DH</dd></div>
+            <div><dt>Charges mensuelles</dt><dd>{{ d.chargesMensuelles | number: '1.0-0' }} DH</dd></div>
+            <div><dt>Situation professionnelle</dt><dd>{{ d.situationPro }}</dd></div>
+          </dl>
         </div>
       </div>
 
       @if (d.motifDecision) {
         <div class="card card-stat">
-          <div class="card-body">
-            <h2 class="h5">Analyse et motif</h2>
+          <div class="card-body p-4">
+            <h2 class="card-titre">Analyse et motif</h2>
             <p class="mb-0">{{ d.motifDecision }}</p>
           </div>
         </div>
       }
     </div>
   </div>
-} @else {
+} @else if (!erreur()) {
   <p class="text-muted">Chargement...</p>
 }
