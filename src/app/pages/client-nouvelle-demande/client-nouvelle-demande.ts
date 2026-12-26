@@ -49,7 +49,13 @@ export class ClientNouvelleDemande {
     this.enCours.set(true);
     this.erreur.set('');
     this.api.deposerDemande(demande).subscribe({
-      next: (creee) => this.router.navigate(['/client/demandes', creee.id]),
+      next: (creee) =>
+        // L'IA analyse en arrière-plan : on ouvre d'abord la page « demande en cours de traitement ».
+        this.router.navigate(
+          creee.analyseEnCours
+            ? ['/client/demandes', creee.id, 'analyse']
+            : ['/client/demandes', creee.id],
+        ),
       error: (e: unknown) => {
         this.erreur.set(messageErreur(e));
         this.enCours.set(false);

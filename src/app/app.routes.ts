@@ -38,6 +38,12 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'client/demandes/:id/analyse',
+    canActivate: [roleGuard('CLIENT')],
+    loadComponent: () =>
+      import('./pages/client-analyse/client-analyse').then((m) => m.ClientAnalyse),
+  },
+  {
     path: 'client/demandes/:id',
     canActivate: [roleGuard('CLIENT')],
     loadComponent: () =>

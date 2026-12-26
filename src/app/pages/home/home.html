@@ -1,13 +1,16 @@
-<section class="hero p-4 p-md-5 mb-5">
-  <div class="row align-items-center g-4">
+<!-- ===== Bandeau principal ===== -->
+<section class="hero hero-accueil p-4 p-md-5 mb-4">
+  <span class="hero-bulle hero-bulle-1"></span>
+  <span class="hero-bulle hero-bulle-2"></span>
+  <div class="row align-items-center g-5">
     <div class="col-lg-7">
-      <span class="badge badge-hero mb-3">Demande de crédit en ligne</span>
-      <h1 class="display-5 fw-bold">Votre crédit, évalué en quelques secondes</h1>
-      <p class="lead mb-4">
-        CreditSim calcule votre mensualité, analyse votre dossier avec un moteur de règles et une intelligence
-        artificielle, puis vous donne une réponse préliminaire immédiate.
+      <span class="badge badge-hero mb-3">✨ Demande de crédit 100 % en ligne</span>
+      <h1 class="display-4 fw-bold mb-3">Votre crédit, analysé par l'IA en quelques instants</h1>
+      <p class="lead mb-4 opacity-90">
+        CreditSim étudie votre dossier avec un moteur de règles et une intelligence artificielle, vous prévient
+        dès que l'analyse est terminée, puis un gestionnaire valide la décision finale.
       </p>
-      <div class="d-flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap gap-2 mb-4">
         @if (auth.connecte()) {
           <a class="btn btn-light btn-lg" [routerLink]="espace()">Accéder à mon espace</a>
         } @else {
@@ -15,61 +18,97 @@
           <a class="btn btn-outline-light btn-lg" routerLink="/login">Se connecter</a>
         }
       </div>
+      <div class="hero-points">
+        <span>✔ Gratuit et sans engagement</span>
+        <span>✔ Suivi en temps réel</span>
+        <span>✔ Décision motivée</span>
+      </div>
     </div>
+
     <div class="col-lg-5">
-      <div class="hero-carte">
-        <div class="small text-uppercase opacity-75">Exemple de demande</div>
-        <div class="display-6 fw-bold my-1">990 DH <span class="fs-6 fw-normal">/ mois</span></div>
-        <div class="small opacity-75 mb-3">50 000 DH sur 60 mois, taux 7 %, revenus 15 000 DH</div>
-        <div class="d-flex justify-content-between small border-top border-light border-opacity-25 pt-2">
-          <span>Taux d'endettement</span><strong>6,6 %</strong>
+      <div class="hero-visuel">
+        <div class="hero-carte">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-uppercase opacity-75">Exemple de demande</span>
+            <span class="pastille-ok">Acceptée</span>
+          </div>
+          <div class="display-5 fw-bold my-1">990 DH <span class="fs-6 fw-normal opacity-75">/ mois</span></div>
+          <div class="small opacity-75 mb-3">50 000 DH sur 60 mois · taux 7 % · revenus 15 000 DH</div>
+          <div class="d-flex justify-content-between small mb-1"><span>Score de risque</span><strong>88 / 100</strong></div>
+          <div class="barre-score mb-3"><span style="width: 88%"></span></div>
+          <div class="d-flex justify-content-between small border-top border-light border-opacity-25 pt-2">
+            <span>Taux d'endettement</span><strong>6,6 %</strong>
+          </div>
         </div>
-        <div class="d-flex justify-content-between small pt-1">
-          <span>Décision préliminaire</span><strong>Acceptée</strong>
+        <div class="notif-flottante">
+          <span class="notif-cloche">🔔</span>
+          <div>
+            <div class="fw-semibold small">Analyse terminée</div>
+            <div class="notif-flottante-texte">Consultez la décision de l'IA pour votre demande.</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- ===== Chiffres clés ===== -->
+<section class="bandeau-chiffres mb-5">
+  <div class="chiffre"><strong>2</strong><span>niveaux d'analyse : règles + IA</span></div>
+  <div class="chiffre"><strong>24 h/24</strong><span>dépôt de demande en ligne</span></div>
+  <div class="chiffre"><strong>100 %</strong><span>des décisions motivées</span></div>
+  <div class="chiffre"><strong>PDF</strong><span>récapitulatif téléchargeable</span></div>
+</section>
+
+<!-- ===== Comment ça marche ===== -->
 <div class="text-center mb-4">
-  <h2 class="h3 mb-1">Comment ça marche</h2>
-  <p class="text-muted mb-0">Trois étapes, de l'inscription à la décision.</p>
+  <span class="sur-titre">Simple et rapide</span>
+  <h2 class="h2 mb-1">Comment ça marche</h2>
+  <p class="text-muted mb-0">De l'inscription à la décision, en quatre étapes.</p>
 </div>
-<div class="row g-3 mb-5">
-  <div class="col-md-4">
-    <div class="atout">
+<div class="row g-3 mb-5 etapes">
+  <div class="col-md-6 col-lg-3">
+    <div class="atout atout-etape">
       <div class="etape">1</div>
       <h3 class="h5">Créez votre compte</h3>
       <p class="mb-0 text-muted">Inscrivez-vous en moins d'une minute avec vos informations personnelles.</p>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="atout">
+  <div class="col-md-6 col-lg-3">
+    <div class="atout atout-etape">
       <div class="etape">2</div>
       <h3 class="h5">Déposez votre demande</h3>
-      <p class="mb-0 text-muted">Renseignez vos revenus, vos charges et votre situation.</p>
+      <p class="mb-0 text-muted">Indiquez le montant, la durée, vos revenus, vos charges et votre situation.</p>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="atout">
+  <div class="col-md-6 col-lg-3">
+    <div class="atout atout-etape">
       <div class="etape">3</div>
-      <h3 class="h5">Suivez votre dossier</h3>
-      <p class="mb-0 text-muted">Score, taux proposé et motif tout de suite, puis la décision finale du gestionnaire.</p>
+      <h3 class="h5">L'IA analyse</h3>
+      <p class="mb-0 text-muted">Une notification vous prévient dès que la décision de l'IA est disponible.</p>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="atout atout-etape">
+      <div class="etape">4</div>
+      <h3 class="h5">Le gestionnaire décide</h3>
+      <p class="mb-0 text-muted">Vous recevez sa décision finale avec le motif, directement dans l'application.</p>
     </div>
   </div>
 </div>
 
+<!-- ===== Pourquoi CreditSim ===== -->
 <div class="text-center mb-4">
-  <h2 class="h3 mb-1">Pourquoi CreditSim</h2>
+  <span class="sur-titre">Nos atouts</span>
+  <h2 class="h2 mb-1">Pourquoi CreditSim</h2>
   <p class="text-muted mb-0">Rapide, transparent et sécurisé.</p>
 </div>
 <div class="row g-3 mb-5">
   <div class="col-md-6 col-lg-3">
     <div class="atout">
       <div class="icone">⚡</div>
-      <h3 class="h6">Réponse immédiate</h3>
-      <p class="small text-muted mb-0">Une décision préliminaire dès l'envoi de la demande.</p>
+      <h3 class="h6">Analyse rapide</h3>
+      <p class="small text-muted mb-0">L'IA travaille en arrière-plan : vous n'attendez pas devant l'écran.</p>
     </div>
   </div>
   <div class="col-md-6 col-lg-3">
@@ -77,6 +116,13 @@
       <div class="icone">🧠</div>
       <h3 class="h6">Règles + intelligence artificielle</h3>
       <p class="small text-muted mb-0">Calculs exacts par le code, avis de l'IA, validation finale par un humain.</p>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="atout">
+      <div class="icone">🔔</div>
+      <h3 class="h6">Notifications en direct</h3>
+      <p class="small text-muted mb-0">Soyez prévenu à chaque étape de votre dossier, sans rien actualiser.</p>
     </div>
   </div>
   <div class="col-md-6 col-lg-3">
@@ -93,13 +139,54 @@
       <p class="small text-muted mb-0">Téléchargez le récapitulatif de votre demande et sa décision.</p>
     </div>
   </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="atout">
+      <div class="icone">💬</div>
+      <h3 class="h6">Assistant intégré</h3>
+      <p class="small text-muted mb-0">Posez vos questions sur le crédit à l'assistant, à tout moment.</p>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="atout">
+      <div class="icone">🧾</div>
+      <h3 class="h6">Décision motivée</h3>
+      <p class="small text-muted mb-0">Chaque réponse s'accompagne d'un motif clair et compréhensible.</p>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="atout">
+      <div class="icone">👥</div>
+      <h3 class="h6">Suivi par des experts</h3>
+      <p class="small text-muted mb-0">Un gestionnaire étudie chaque dossier avant la décision finale.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Questions fréquentes ===== -->
+<div class="text-center mb-4">
+  <span class="sur-titre">Besoin d'aide ?</span>
+  <h2 class="h2 mb-1">Questions fréquentes</h2>
+</div>
+<div class="faq mb-5">
+  <details>
+    <summary>La décision de l'IA est-elle définitive ?</summary>
+    <p>Non. C'est une décision préliminaire : un gestionnaire examine ensuite votre dossier et prend la décision finale.</p>
+  </details>
+  <details>
+    <summary>Combien de temps dure l'analyse ?</summary>
+    <p>Quelques instants. Vous pouvez quitter la page : une notification vous prévient dès que c'est terminé.</p>
+  </details>
+  <details>
+    <summary>Où retrouver ma décision et le motif ?</summary>
+    <p>Dans la cloche de notifications, puis dans le détail de votre demande, où vous pouvez aussi télécharger un PDF.</p>
+  </details>
 </div>
 
 @if (!auth.connecte()) {
-  <section class="text-center p-4 p-md-5 appel">
-    <h2 class="h3">Prêt à déposer votre demande ?</h2>
-    <p class="mb-4 text-muted">Créez votre compte en moins d'une minute.</p>
-    <a class="btn btn-primary btn-lg me-2" routerLink="/inscription">Créer un compte</a>
-    <a class="btn btn-outline-primary btn-lg" routerLink="/login">Se connecter</a>
+  <section class="text-center p-4 p-md-5 appel appel-fort">
+    <h2 class="h2">Prêt à déposer votre demande ?</h2>
+    <p class="mb-4 opacity-90">Créez votre compte en moins d'une minute.</p>
+    <a class="btn btn-light btn-lg me-2" routerLink="/inscription">Créer un compte</a>
+    <a class="btn btn-outline-light btn-lg" routerLink="/login">Se connecter</a>
   </section>
 }

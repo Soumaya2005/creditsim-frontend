@@ -1,0 +1,34 @@
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card card-stat">
+      <div class="card-body text-center p-4 p-lg-5">
+        @if (erreur()) {
+          <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+          <a class="btn btn-outline-primary" routerLink="/client/demandes">Retour à mes demandes</a>
+        } @else if (terminee()) {
+          <div class="display-4 mb-3" aria-hidden="true">✅</div>
+          <h1 class="h3 fw-bold mb-3">Analyse terminée</h1>
+          <p class="text-muted">
+            L'IA a terminé l'analyse de votre demande n°{{ id }}. Vous pouvez maintenant consulter sa décision.
+          </p>
+          <a id="voir-decision" class="btn btn-primary btn-lg mt-2" [routerLink]="['/client/demandes', id]">
+            Voir la décision de l'IA
+          </a>
+        } @else {
+          <div class="spinner-border text-primary mb-4" role="status" style="width: 3.5rem; height: 3.5rem">
+            <span class="visually-hidden">Analyse en cours</span>
+          </div>
+          <h1 class="h3 fw-bold mb-3">Votre demande a bien été reçue</h1>
+          <p class="mb-2">
+            Votre demande n°{{ id }} est passée et elle est en cours de traitement par l'IA.
+          </p>
+          <p class="text-muted mb-4">
+            Cela ne prend que quelques instants. Vous pouvez rester sur cette page ou la quitter : une notification
+            (🔔 en haut de l'écran) vous préviendra dès que l'analyse sera terminée.
+          </p>
+          <a class="btn btn-outline-primary" routerLink="/client/demandes">Retour à mes demandes</a>
+        }
+      </div>
+    </div>
+  </div>
+</div>

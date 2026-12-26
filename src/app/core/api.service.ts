@@ -9,6 +9,7 @@ import {
   DemandeDetail,
   DemandeRequest,
   NouveauClientRequest,
+  Notification,
   ParametreScoring,
   Simulation,
   Utilisateur,
@@ -58,6 +59,19 @@ export class ApiService {
   /** Récapitulatif PDF d'une demande du client connecté. */
   pdfDemandeClient(id: number): Observable<Blob> {
     return this.http.get(`/api/client/demandes/${id}/pdf`, { responseType: 'blob' });
+  }
+
+  // Notifications du client (cloche)
+  mesNotifications(): Observable<Notification[]> {
+    return this.http.get<Notification[]>('/api/client/notifications');
+  }
+
+  marquerNotificationLue(id: number): Observable<Notification> {
+    return this.http.put<Notification>(`/api/client/notifications/${id}/lue`, {});
+  }
+
+  toutMarquerLu(): Observable<void> {
+    return this.http.put<void>('/api/client/notifications/lues', {});
   }
 
   // Gestionnaire

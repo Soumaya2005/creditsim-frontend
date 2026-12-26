@@ -83,6 +83,8 @@ export interface Demande {
   statut: StatutDemande;
   motifDecision: string | null;
   dateSoumission: string;
+  /** Vrai tant que l'IA analyse encore la demande. */
+  analyseEnCours: boolean;
 }
 
 /** Demande vue par le gestionnaire : profil du client, couleur et note interne. */
@@ -111,6 +113,8 @@ export interface DemandeDetail {
   commentaireInterne: string | null;
   gestionnaireNom: string | null;
   dateSoumission: string;
+  /** Vrai tant que l'IA analyse encore la demande. */
+  analyseEnCours: boolean;
 }
 
 export interface DecisionRequest {
@@ -162,3 +166,15 @@ export const LIBELLES_ROLE: Record<Role, string> = {
   GESTIONNAIRE: 'Gestionnaire',
   ADMIN: 'Administrateur',
 };
+
+export type TypeNotification = 'ANALYSE_TERMINEE' | 'DECISION_GESTIONNAIRE';
+
+/** Notification affichée dans la cloche du client. */
+export interface Notification {
+  id: number;
+  demandeId: number;
+  type: TypeNotification;
+  message: string;
+  lue: boolean;
+  dateCreation: string;
+}

@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { messageErreur } from '../../core/erreurs';
 import { enregistrerFichier } from '../../core/telechargement';
@@ -21,6 +21,7 @@ const DECISIONS: Record<StatutDemande, string> = {
 })
 export class ClientResultat {
   private readonly api = inject(ApiService);
+  private readonly router = inject(Router);
 
   protected readonly demande = signal<Demande | null>(null);
   protected readonly erreur = signal('');
@@ -44,7 +45,14 @@ export class ClientResultat {
   constructor() {
     const id = this.id;
     this.api.maDemande(id).subscribe({
-      next: (d) => this.demande.set(d),
+      next: (d) => {
+        if (d.analyseEnCours) {
+          // L'IA n'a pas fini : on affiche la page d'attente plutôt qu'un résultat vide.
+          this.router.navigate(['/client/demandes', id, 'analyse'], { replaceUrl: true });
+          return;
+        }
+        this.demande.set(d);
+      },
       error: (e: unknown) => this.erreur.set(messageErreur(e, 'Demande introuvable.')),
     });
   }

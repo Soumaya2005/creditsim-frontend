@@ -76,7 +76,7 @@
               </td>
               <td class="text-end fw-semibold">{{ d.montant | number: '1.0-0' }} DH</td>
               <td class="text-end">{{ d.dureeMois }} mois</td>
-              <td class="text-center"><span class="score" [class]="'score ' + classeScore(d.couleur)">{{ d.scoreRisque ?? '-' }}</span></td>
+              <td class="text-center"><span class="score" [class]="'score ' + classeScore(d.couleur)">{{ d.analyseEnCours ? 'Analyse…' : (d.scoreRisque ?? '-') }}</span></td>
               <td><span class="badge" [class]="classes[d.statut]">{{ libelles[d.statut] }}</span></td>
               <td>{{ d.dateSoumission | date: 'dd/MM/yyyy' }}</td>
               <td class="text-end"><a class="btn btn-sm btn-outline-primary" [routerLink]="['/gestionnaire/demandes', d.id]">Ouvrir</a></td>
