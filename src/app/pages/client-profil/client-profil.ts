@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -13,8 +13,8 @@ export class ClientProfil {
   private readonly auth = inject(AuthService);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    nom: ['', Validators.required],
-    prenom: ['', Validators.required],
+    nom: ['', [Validators.required]],
+    prenom: ['', [Validators.required]],
     telephone: [''],
     adresse: [''],
   });
@@ -22,20 +22,36 @@ export class ClientProfil {
   protected readonly message = signal('');
   protected readonly erreur = signal('');
 
+  protected readonly email = computed(() => this.auth.utilisateur()?.email ?? '');
+  protected readonly role = computed(() => this.auth.utilisateur()?.role ?? '');
+  protected readonly initiales = computed(() => {
+    const u = this.auth.utilisateur();
+    if (!u) return '?';
+    return ((u.prenom?.[0] ?? '') + (u.nom?.[0] ?? '')).toUpperCase();
+  });
+  protected readonly dateInscription = computed(() => {
+    const u = this.auth.utilisateur() as any;
+    if (!u?.dateCreation) return '-';
+    return new Date(u.dateCreation).toLocaleDateString('fr-FR');
+  });
+
   constructor() {
     const u = this.auth.utilisateur();
     if (u) {
       this.form.patchValue({
         nom: u.nom,
         prenom: u.prenom,
-        telephone: u.telephone || '',
-        adresse: u.adresse || '',
+        telephone: u.telephone ?? '',
+        adresse: u.adresse ?? '',
       });
     }
   }
 
   protected sauvegarder(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.message.set('');
     this.erreur.set('');
     this.api.modifierProfil(this.form.getRawValue()).subscribe({
